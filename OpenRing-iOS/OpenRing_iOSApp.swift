@@ -2,7 +2,8 @@
 //  OpenRing_iOSApp.swift
 //  OpenRing-iOS
 //
-//  Created by Zhuanz密码0000 on 2025/11/10.
+//  Created by Claude Code
+//  复刻自 Android OpenRing项目
 //
 
 import SwiftUI
@@ -11,7 +12,8 @@ import SwiftUI
 struct OpenRing_iOSApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            // 直接启动主界面，和Android一致
+            MainTabView()
         }
     }
 }

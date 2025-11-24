@@ -1,0 +1,64 @@
+PODS:
+  - DGCharts (5.1.0):
+    - DGCharts/Core (= 5.1.0)
+  - DGCharts/Core (5.1.0)
+  - Foil (5.1.2)
+  - iOSDFULibrary (4.15.3):
+    - ZIPFoundation (= 0.9.19)
+  - LibTorch (2.1.0):
+    - LibTorch/Core (= 2.1.0)
+  - LibTorch/Core (2.1.0):
+    - LibTorch/Torch
+  - LibTorch/Torch (2.1.0)
+  - RxCocoa (6.9.0):
+    - RxRelay (= 6.9.0)
+    - RxSwift (= 6.9.0)
+  - RxRelay (6.9.0):
+    - RxSwift (= 6.9.0)
+  - RxSwift (6.9.0)
+  - SwiftDate (7.0.0)
+  - SwiftyBeaver (1.9.5)
+  - Zip (2.1.2)
+  - ZIPFoundation (0.9.19)
+
+DEPENDENCIES:
+  - DGCharts (~> 5.1.0)
+  - Foil (~> 5.1.2)
+  - iOSDFULibrary
+  - LibTorch (~> 2.1.0)
+  - RxCocoa (~> 6.9.0)
+  - RxSwift (~> 6.9.0)
+  - SwiftDate
+  - SwiftyBeaver (= 1.9.5)
+  - Zip
+
+SPEC REPOS:
+  trunk:
+    - DGCharts
+    - Foil
+    - iOSDFULibrary
+    - LibTorch
+    - RxCocoa
+    - RxRelay
+    - RxSwift
+    - SwiftDate
+    - SwiftyBeaver
+    - Zip
+    - ZIPFoundation
+
+SPEC CHECKSUMS:
+  DGCharts: 1c6daf585b6cfc78807af44ea690d357c410627f
+  Foil: 4c86d5cc74b811061f5d98649d1ea06365f684fd
+  iOSDFULibrary: 198c36ebe5a31bf2ca04ee8fb40837176a423e85
+  LibTorch: cad2028d9a4daedf1a43f1ea269bc9a3741ce7b0
+  RxCocoa: ac16414696ae706516be3e1ab00fcce5bdc9be8a
+  RxRelay: 6b0c930e5cef57d5fe2032571e5e65b78e3cbdb1
+  RxSwift: 31649ace6aceeb422e16ff71c60804f9c3281ed9
+  SwiftDate: bbc26e26fc8c0c33fbee8c140c5e8a68293a148a
+  SwiftyBeaver: 84069991dd5dca07d7069100985badaca7f0ce82
+  Zip: b3fef584b147b6e582b2256a9815c897d60ddc67
+  ZIPFoundation: b8c29ea7ae353b309bc810586181fd073cb3312c
+
+PODFILE CHECKSUM: c1ec9b021940653545da451140204630cb90428d
+
+COCOAPODS: 1.16.2
