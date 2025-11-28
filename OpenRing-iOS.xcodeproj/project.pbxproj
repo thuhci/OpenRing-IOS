@@ -41,8 +41,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-		4B6AC3D22EC32BCA006FDA03 /* Exceptions for "OpenRing-iOS" folder in "Embed Frameworks" build phase */ = {
+		4B6AC3D22EC32BCA006FDA03 /* Exceptions for "OpenRing-iOS" folder in "Embed Frameworks" phase from "OpenRing-iOS" target */ = {
 			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			attributesByRelativePath = {
+				BCLRingSDK.xcframework = (CodeSignOnCopy, RemoveHeadersOnCopy, );
+			};
 			buildPhase = 4B6AC3D12EC32BCA006FDA03 /* Embed Frameworks */;
 			membershipExceptions = (
 				BCLRingSDK.xcframework,
@@ -55,7 +58,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				4B6ACB182EC4E246006FDA03 /* Exceptions for "OpenRing-iOS" folder in "OpenRing-iOS" target */,
-				4B6AC3D22EC32BCA006FDA03 /* Exceptions for "OpenRing-iOS" folder in "Embed Frameworks" build phase */,
+				4B6AC3D22EC32BCA006FDA03 /* Exceptions for "OpenRing-iOS" folder in "Embed Frameworks" phase from "OpenRing-iOS" target */,
 			);
 			path = "OpenRing-iOS";
 			sourceTree = "<group>";
@@ -210,9 +213,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-OpenRing-iOS/Pods-OpenRing-iOS-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-OpenRing-iOS/Pods-OpenRing-iOS-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;

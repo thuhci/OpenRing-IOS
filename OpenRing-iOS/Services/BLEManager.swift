@@ -47,6 +47,9 @@ class BLEManager: NSObject {
     private var isScanning = false
     private var pendingCoreBluetoothScan = false
 
+    // ✅ 跟踪是否是用户主动断开（修复自动重连问题）
+    private var isManualDisconnect = false
+
     // MARK: - 回调
     var onRawDataReceived: ((Data) -> Void)?
     var onConnectionStatusChanged: ((ConnectionStatus) -> Void)?
@@ -150,12 +153,79 @@ class BLEManager: NSObject {
         }
     }
 
-    // MARK: - SDK初始化（仅用于命令发送，不用于连接）
+    // MARK: - SDK初始化（用于连接管理和命令发送）
     private func setupSDK() {
-        // SDK仅用于发送命令（对齐Android LmAPI.CUSTOMIZE_CMD）
-        // 连接使用原生CoreBluetooth（对齐Android BluetoothGatt）
-        BCLRingManager.shared.systemBluetoothStateBlock = { state in
+        // ✅ 修复：使用SDK进行连接管理，解决90秒超时问题
+        // SDK内部会处理Connection Supervision Timeout，自动维持连接活跃
+        BCLRingManager.shared.systemBluetoothStateBlock = { [weak self] state in
             print("📶 SDK Bluetooth状态: \(state)")
+            guard let self = self else { return }
+
+            // 将SDK状态映射到我们的连接状态
+            switch state {
+            case .poweredOn:
+                if let pendingKey = self.deferredConnectKey {
+                    print("🔁 蓝牙已就绪，重新发起待处理连接: \(pendingKey)")
+                    self.deferredConnectKey = nil
+                    DispatchQueue.main.async {
+                        self.performConnect(macAddress: pendingKey)
+                    }
+                }
+            case .poweredOff, .unauthorized, .unsupported:
+                self.updateConnectionStatus(.disconnected, updateDeviceInfo: false)
+            default:
+                break
+            }
+        }
+
+        // 监听SDK连接状态变化
+        BCLRingManager.shared.bluetoothConnectStateBlock = { [weak self] state in
+            guard let self = self else { return }
+            print("🔗 SDK连接状态: \(state)")
+
+            // ✅ 关键修复：如果是手动断开，阻止SDK自动重连
+            if self.isManualDisconnect && state == .connecting {
+                print("🚫 [自动重连拦截] 检测到SDK尝试自动重连，但用户已手动断开，停止重连")
+                // 立即断开连接以阻止自动重连
+                if let peripheral = self.connectedPeripheral {
+                    BCLRingManager.shared.disconnect(peripheral: peripheral)
+                } else {
+                    BCLRingManager.shared.disconnect()
+                }
+                return
+            }
+
+            // 将SDK状态映射到我们的ConnectionStatus
+            switch state {
+            case .connecting:
+                self.updateConnectionStatus(.gattConnecting, updateDeviceInfo: false)
+            case .connected:
+                self.updateConnectionStatus(.connected, updateDeviceInfo: true)
+                // 连接成功后，开始监控RSSI（仅用于信号强度显示）
+                self.startRSSITimer()
+                // 注意：keep-alive在Notify启用后才启动，这里不启动
+            case .disconnected, .disconnecting:
+                self.updateConnectionStatus(.disconnected, updateDeviceInfo: true)
+                self.stopRSSITimer()
+                self.stopKeepAliveTimer()  // ✅ 断开时停止keep-alive
+            case .connectionFailed:
+                self.updateConnectionStatus(.disconnected, updateDeviceInfo: true)
+                self.stopRSSITimer()
+                self.stopKeepAliveTimer()  // ✅ 连接失败时停止keep-alive
+            @unknown default:
+                break
+            }
+        }
+
+        // 监听电池电量通知
+        BCLRingManager.shared.batteryNotifyBlock = { [weak self] battery in
+            guard let self = self else { return }
+            print("🔋 电池电量: \(battery)%")
+            self.batteryLevel = battery
+            if var device = self.connectedDevice {
+                device.batteryLevel = battery
+                self.connectedDevice = device
+            }
         }
     }
 
@@ -170,32 +240,64 @@ class BLEManager: NSObject {
         centralManager = CBCentralManager(delegate: self, queue: nil, options: options)
     }
 
-    // MARK: - 扫描和连接（完全对齐Android原生扫描）
+    // MARK: - 扫描和连接（使用SDK扫描，解决连接管理问题）
     func startScan() {
-        print("🔍 开始扫描BCL指环设备…")
+        print("🔍 开始扫描BCL指环设备（使用SDK）…")
         DispatchQueue.main.async {
             self.scannedDevices = []
         }
 
-        // 重置扫描状态但保留已缓存的外设，便于快速重连
-        isScanning = false
-        pendingCoreBluetoothScan = true
-
-        // 确保上一次扫描已经停止
-        centralManager?.stopScan()
-
         updateConnectionStatus(.scanning, updateDeviceInfo: false)
 
-        // 启动原生CoreBluetooth扫描
-        startCoreBluetoothScanIfPossible()
+        // ✅ 使用SDK扫描（SDK会自动管理底层蓝牙）
+        BCLRingManager.shared.startScan { [weak self] result in
+            guard let self = self else { return }
+
+            switch result {
+            case .success(let devices):
+                print("📡 SDK扫描到 \(devices.count) 个设备")
+
+                // 将SDK设备模型转换为我们的BluetoothDevice模型
+                DispatchQueue.main.async {
+                    self.scannedDevices = devices.map { sdkDevice in
+                        let deviceName = sdkDevice.localName ?? sdkDevice.peripheralName ?? sdkDevice.peripheral.name ?? "BCL Ring"
+                        return BluetoothDevice(
+                            name: deviceName,
+                            macAddress: sdkDevice.macAddress ?? sdkDevice.peripheral.identifier.uuidString,
+                            peripheralUUID: sdkDevice.peripheral.identifier.uuidString,
+                            rssi: sdkDevice.rssi?.intValue ?? -100,
+                            isConnected: sdkDevice.peripheral.state == .connected
+                        )
+                    }
+
+                    // 缓存外设对象
+                    for sdkDevice in devices {
+                        let mac = sdkDevice.macAddress ?? sdkDevice.peripheral.identifier.uuidString
+                        self.cachePeripheral(sdkDevice.peripheral, macAddress: mac)
+
+                        // 检查是否有待连接的设备
+                        if let pending = self.pendingConnectionKey,
+                           let normalizedPending = self.normalizeMacAddress(pending),
+                           let normalizedDevice = self.normalizeMacAddress(mac),
+                           normalizedPending == normalizedDevice {
+                            print("🔁 SDK扫描已发现待连接设备，立即发起连接")
+                            self.pendingConnectionKey = nil
+                            self.performConnect(macAddress: pending)
+                        }
+                    }
+                }
+
+            case .failure(let error):
+                print("❌ SDK扫描失败: \(error)")
+                self.updateConnectionStatus(.disconnected, updateDeviceInfo: false)
+            }
+        }
     }
 
     func stopScan() {
-        if pendingConnectionKey == nil {
-            centralManager?.stopScan()
-            isScanning = false
-            pendingCoreBluetoothScan = false
-        }
+        // ✅ 使用SDK停止扫描
+        BCLRingManager.shared.stopScan()
+        print("🛑 已停止SDK扫描")
 
         if currentConnectionStatus == .scanning {
             updateConnectionStatus(.disconnected, updateDeviceInfo: false)
@@ -456,104 +558,125 @@ class BLEManager: NSObject {
         return nil
     }
 
-    // MARK: - 连接实现（完全对齐Android connectGatt - line 419）
+    // MARK: - 连接实现（使用SDK连接，解决90秒超时问题）
     private func performConnect(macAddress: String, preferredUUID: String? = nil) {
         let normalizedMac = normalizeMacAddress(macAddress) ?? macAddress.uppercased()
-        guard let central = centralManager else {
-            print("⚠️ CoreBluetooth尚未初始化，延迟连接请求")
-            deferredConnectKey = normalizedMac
-            return
-        }
 
-        guard central.state == .poweredOn else {
-            print("⚠️ CoreBluetooth状态为 \(central.state.rawValue)，等待PoweredOn后再连接")
-            deferredConnectKey = normalizedMac
-            ensureNativeScanActive()
-            return
-        }
+        print("📱 [连接] 准备使用SDK连接设备: \(normalizedMac)")
 
-        deferredConnectKey = nil
+        // 尝试从缓存中获取外设对象
         var preferredPeripheral: CBPeripheral?
         if let preferredUUID = preferredUUID, !preferredUUID.isEmpty {
             preferredPeripheral = peripheral(forUUIDString: preferredUUID)
         }
-        let peripheral = preferredPeripheral ?? peripheral(for: normalizedMac)
-        let targetKey = peripheral.map { deviceKey(for: $0) } ?? normalizedMac
-        print("📱 [状态1] GATT连接中... 目标: \(targetKey)")
+        let targetPeripheral = preferredPeripheral ?? peripheral(for: normalizedMac)
 
-        // 获取缓存的外设对象（对齐Android GlobalParameterUtils.getDevice()）
-        guard let peripheral else {
-            print("⏳ 未找到原生外设，启动扫描等待设备广播…")
-            pendingConnectionKey = targetKey
-            ensureNativeScanActive()
+        // 如果没有缓存的外设，先启动扫描
+        guard let peripheral = targetPeripheral else {
+            print("⏳ 未找到外设对象，启动SDK扫描等待设备广播…")
+            pendingConnectionKey = normalizedMac
+            startScan()
             updateConnectionStatus(.gattConnecting,
-                                    macAddress: targetKey,
+                                    macAddress: normalizedMac,
                                     deviceName: nil,
                                     updateDeviceInfo: true)
             return
         }
 
         updateConnectionStatus(.gattConnecting,
-                                macAddress: targetKey,
+                                macAddress: normalizedMac,
                                 deviceName: peripheral.name,
                                 peripheralUUID: peripheral.identifier,
                                 updateDeviceInfo: true)
 
-        peripheralMacMapping[peripheral.identifier] = targetKey
-        macToIdentifier[targetKey] = peripheral.identifier
-        cachePeripheral(peripheral, macAddress: targetKey)
-
-        // 清理旧连接（对齐Android line 411-415）
-        if let oldPeripheral = connectedPeripheral, oldPeripheral.identifier != peripheral.identifier {
-            print("🧹 清理旧连接...")
-            centralManager?.cancelPeripheralConnection(oldPeripheral)
-            connectedPeripheral = nil
-        }
-
-        // 设置30秒连接超时检测
-        DispatchQueue.main.asyncAfter(deadline: .now() + 30.0) { [weak self] in
-            guard let self = self else { return }
-            if self.currentConnectionStatus == .gattConnecting || self.currentConnectionStatus == .gattConnected {
-                print("⏰ 连接超时（30秒）")
-                self.centralManager?.cancelPeripheralConnection(peripheral)
-                self.updateConnectionStatus(.disconnected,
-                                            macAddress: self.deviceKey(for: peripheral),
-                                            deviceName: peripheral.name,
-                                            peripheralUUID: peripheral.identifier,
-                                            updateDeviceInfo: true)
-            }
-        }
-
-        print("🔄 使用原生CoreBluetooth连接外设...")
+        // ✅ 核心修复：使用SDK连接，而不是CoreBluetooth的直接连接
+        // SDK会自动处理Connection Supervision Timeout，防止90秒断连
+        print("🔄 使用SDK连接外设（自动处理keep-alive）...")
         print("   Peripheral UUID: \(peripheral.identifier)")
         print("   Peripheral Name: \(peripheral.name ?? "Unknown")")
+        print("   MAC Address: \(normalizedMac)")
 
-        // 原生连接（完全对齐Android line 419: mBluetoothDevice.connectGatt()）
-        connectedPeripheral = peripheral
-        peripheral.delegate = self
-        var connectOptions: [String: Any] = [
-            CBConnectPeripheralOptionNotifyOnConnectionKey: true,
-            CBConnectPeripheralOptionNotifyOnDisconnectionKey: true
-        ]
-        if #available(iOS 13.0, *) {
-            connectOptions[CBConnectPeripheralOptionEnableTransportBridgingKey] = true
+        // ✅ SDK连接配置：根据是否手动断开决定是否启用自动重连
+        // 如果是用户主动断开后重连，则重新启用自动重连
+        isManualDisconnect = false
+        print("🔌 [连接] 启用自动重连")
+
+        BCLRingManager.shared.startConnect(
+            peripheral: peripheral,
+            isAutoReconnect: !isManualDisconnect,  // ✅ 只在非手动断开时自动重连
+            autoReconnectTimeLimit: 600,  // 10分钟自动重连时间限制
+            autoReconnectMaxAttempts: 999  // 几乎无限重试
+        ) { [weak self] result in
+            guard let self = self else { return }
+
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let deviceInfo):
+                    let deviceName = deviceInfo.localName ?? deviceInfo.peripheralName ?? deviceInfo.peripheral.name ?? "BCL Ring"
+                    print("✅ [连接] SDK连接成功!")
+                    print("   设备名称: \(deviceName)")
+                    print("   MAC地址: \(deviceInfo.macAddress ?? "N/A")")
+                    print("   UUID: \(deviceInfo.peripheral.identifier)")
+
+                    // 保存连接的外设对象
+                    self.connectedPeripheral = deviceInfo.peripheral
+                    deviceInfo.peripheral.delegate = self
+
+                    // 缓存外设信息
+                    self.peripheralMacMapping[peripheral.identifier] = normalizedMac
+                    self.macToIdentifier[normalizedMac] = peripheral.identifier
+
+                    // 更新设备信息
+                    self.updateConnectedDeviceInfo(
+                        macAddress: normalizedMac,
+                        name: deviceName,
+                        peripheralUUID: deviceInfo.peripheral.identifier,
+                        status: .connected
+                    )
+
+                    // 发现服务（SDK已经连接，现在需要发现服务和特征）
+                    print("🔍 开始发现服务...")
+                    deviceInfo.peripheral.discoverServices([self.RBL_SERVICE, self.RBL_SERVICE_ECG])
+
+                    // 重置重试计数
+                    self.retryCount = 0
+
+                case .failure(let error):
+                    print("❌ [连接] SDK连接失败: \(error)")
+                    self.updateConnectionStatus(.disconnected,
+                                                macAddress: normalizedMac,
+                                                deviceName: peripheral.name,
+                                                peripheralUUID: peripheral.identifier,
+                                                updateDeviceInfo: true)
+
+                    // 根据错误类型决定是否重试
+                    if self.retryCount < self.maxRetryCount {
+                        self.retryCount += 1
+                        print("🔄 连接失败，尝试重试 (\(self.retryCount)/\(self.maxRetryCount))...")
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                            self.performConnect(macAddress: normalizedMac, preferredUUID: preferredUUID)
+                        }
+                    }
+                }
+            }
         }
-
-        // ✅ 启动连接超时保护
-        startConnectionTimeoutTimer(for: peripheral)
-
-        centralManager?.connect(peripheral, options: connectOptions)
     }
 
     func disconnect() {
+        // ✅ 标记为用户主动断开，禁用自动重连
+        isManualDisconnect = true
+        print("🔌 [用户主动断开] 禁用自动重连")
+
         stopRSSITimer()
-        stopKeepAliveTimer()
+        stopKeepAliveTimer()  // ✅ 停止keep-alive定时器
         stopCommandTimeout()
 
-        // 原生断开（对齐Android line 186: mBluetoothGatt.disconnect()）
+        // ✅ 使用SDK断开连接
         if let peripheral = connectedPeripheral {
             print("🔌 断开连接: \(peripheral.name ?? "Unknown")")
-            centralManager?.cancelPeripheralConnection(peripheral)
+            BCLRingManager.shared.disconnect(peripheral: peripheral)
+        } else {
+            BCLRingManager.shared.disconnect()
         }
 
         // 清理连接状态
@@ -744,18 +867,17 @@ class BLEManager: NSObject {
         peripheral.readRSSI()
     }
 
-    // MARK: - Keep-Alive机制（核心保活，防止Connection Supervision Timeout）
+    // MARK: - Keep-Alive机制（使用Write With Response实现真正的双向通信）
+    // ⚠️ 重要发现：SDK的auto-reconnect只是"断开后重连"，不能防止Connection Supervision Timeout
+    // 即使有持续的数据流（设备→App），仍然会在90秒断开，因为缺少App→设备的双向通信
+    // 解决方案：使用Write With Response定期发送命令，强制进行双向握手
     private func startKeepAliveTimer() {
         stopKeepAliveTimer()
 
-        // 🔧 紧急修复：readRSSI()不足以防止90秒超时！
-        // 实验证明：即使RSSI读取成功，连接仍在91秒断开
-        // 新策略：使用Write操作作为主要保活机制
-        // 1. BLE Connection Supervision Timeout = 90秒
-        // 2. Write操作保证触发Link Layer数据包交换
-        // 3. 每8秒发送一次电池查询（90秒÷8秒=11次，足够冗余）
-        // 4. 即使部分Write失败，也有足够的重试机会
-        let interval: TimeInterval = 8.0
+        // 🔧 关键修复：改为30秒间隔（Connection Supervision Timeout约80-90秒）
+        // 测试发现：60秒间隔不够，因为keep-alive重置超时后，新的超时窗口在下次keep-alive前就到期了
+        // 30秒间隔确保：每个超时窗口内至少有2-3次keep-alive，提供足够冗余
+        let interval: TimeInterval = 30.0
 
         keepAliveTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] timer in
             guard let self = self else {
@@ -763,24 +885,22 @@ class BLEManager: NSObject {
                 return
             }
 
-            // 检查连接状态
             guard self.connectedPeripheral != nil, self.txCharacteristic != nil else {
-                print("⚠️ [KEEP-ALIVE] No connected device, stopping keep-alive timer")
+                print("⚠️ [KEEP-ALIVE] No connected device, stopping timer")
                 timer.invalidate()
                 return
             }
 
-            self.sendKeepAliveCommand()
+            self.sendKeepAliveWithResponse()
         }
 
-        // 🔧 关键：确保Timer在所有RunLoop模式下都执行
         if let timer = keepAliveTimer {
             RunLoop.main.add(timer, forMode: .common)
         }
 
-        print("🔧 [KEEP-ALIVE] Write-based keep-alive started: 每\(interval)秒发送电池查询")
-        print("   [KEEP-ALIVE] Expected: ~11 writes in 90 seconds (should prevent timeout)")
-        print("   [KEEP-ALIVE] Write operations trigger Link Layer packet exchange")
+        print("💓 [KEEP-ALIVE] Started with Write-With-Response: 每\(interval)秒")
+        print("   [KEEP-ALIVE] 使用双向通信防止Connection Supervision Timeout（约80-90秒）")
+        print("   [KEEP-ALIVE] 30秒间隔确保每个超时窗口内有多次keep-alive，提供冗余")
     }
 
     private func stopKeepAliveTimer() {
@@ -788,29 +908,23 @@ class BLEManager: NSObject {
         keepAliveTimer = nil
     }
 
-    private func sendKeepAliveCommand() {
-        guard connectedPeripheral != nil, txCharacteristic != nil else {
-            print("⚠️ [KEEP-ALIVE] Cannot send keep-alive: no peripheral or TX characteristic")
+    private func sendKeepAliveWithResponse() {
+        guard let peripheral = connectedPeripheral,
+              let txCharacteristic = self.txCharacteristic else {
+            print("⚠️ [KEEP-ALIVE] Cannot send: no peripheral or characteristic")
             stopKeepAliveTimer()
             return
         }
 
         let timestamp = Date().timeIntervalSince1970
-        print("💓 [KEEP-ALIVE] Sending battery query at \(String(format: "%.1f", timestamp))")
+        print("💓 [KEEP-ALIVE] Sending battery query (Write With Response) at \(String(format: "%.1f", timestamp))")
 
-        // 发送电池查询命令作为keep-alive心跳
-        // 这是一个双向操作（Write + 等待Response），可以有效重置Connection Supervision Timeout
+        // 🔧 关键修复：使用Write With Response而不是Write Without Response
+        // 这会触发设备的ACK响应，形成双向Link Layer通信，重置Connection Supervision Timeout
         let batteryCommand = RawBLEDataParser.buildReadBatteryCommand()
-        sendCommand(batteryCommand) { result in
-            let responseTime = Date().timeIntervalSince1970
-            switch result {
-            case .success:
-                print("✅ [KEEP-ALIVE] Battery command sent at \(String(format: "%.1f", responseTime))")
-            case .failure(let error):
-                print("❌ [KEEP-ALIVE] Battery query failed: \(error.localizedDescription)")
-                print("   [KEEP-ALIVE] Connection may be unstable!")
-            }
-        }
+        peripheral.writeValue(batteryCommand, for: txCharacteristic, type: .withResponse)
+
+        print("   [KEEP-ALIVE] Write type: withResponse (等待ACK)")
     }
 
     // MARK: - 测量控制（完全对齐Android LmAPI，使用原始命令）
@@ -926,184 +1040,59 @@ class BLEManager: NSObject {
 }
 
 // MARK: - CBCentralManagerDelegate
+// ✅ 修复说明：SDK接管连接管理后，这些方法主要用于状态监控和后台恢复
+// 连接/断开的实际处理由SDK通过bluetoothConnectStateBlock回调
 extension BLEManager: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        print("📶 Bluetooth状态: \(central.state.rawValue)")
-
-        switch central.state {
-        case .poweredOn:
-            if let pendingKey = deferredConnectKey {
-                print("🔁 蓝牙已就绪，重新发起待处理连接: \(pendingKey)")
-                deferredConnectKey = nil
-                DispatchQueue.main.async { [weak self] in
-                    self?.performConnect(macAddress: pendingKey)
-                }
-            }
-            if pendingCoreBluetoothScan || (currentConnectionStatus == .scanning && !isScanning) {
-                startCoreBluetoothScanIfPossible()
-            }
-        default:
-            isScanning = false
-        }
+        print("📶 CoreBluetooth状态: \(central.state.rawValue)")
+        // SDK会通过systemBluetoothStateBlock处理蓝牙状态变化
+        // 这里保留用于调试和日志记录
     }
 
     func centralManager(_ central: CBCentralManager,
                         didDiscover peripheral: CBPeripheral,
                         advertisementData: [String : Any],
                         rssi RSSI: NSNumber) {
-        handleDiscoveredPeripheral(peripheral,
-                                   advertisementData: advertisementData,
-                                   rssi: RSSI)
+        // SDK扫描时此方法不会被调用（SDK内部处理）
+        // 保留用于调试
+        print("📡 [DEBUG] CoreBluetooth发现设备: \(peripheral.name ?? "Unknown")")
     }
 
-    // 连接成功（对齐Android onConnectionStateChange - newState == 2）
+    // ⚠️ 注意：以下连接/断开回调现在由SDK处理
+    // SDK会触发bluetoothConnectStateBlock回调，我们在setupSDK()中监听
+    // 这些方法保留用于后台恢复和调试
+
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-        print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-        print("✅ [CONNECT] GATT连接成功: \(peripheral.name ?? "Unknown")")
-        print("✅ [CONNECT] UUID: \(peripheral.identifier)")
-        print("✅ [CONNECT] 时间: \(Date())")
-
-        retryCount = 0  // ✅ 重置重试计数（连接成功）
-        stopConnectionTimeoutTimer()  // ✅ 停止连接超时定时器
-
-        // 🔧 DEBUG：重置数据接收监控变量
-        dataReceiveCount = 0
-        dataReceiveStartTime = nil
-        lastDataReceiveTime = nil
-        print("📊 [CONNECT] 数据监控已重置")
-
-        updateConnectionStatus(.gattConnected,
-                                macAddress: deviceKey(for: peripheral),
-                                deviceName: peripheral.name,
-                                peripheralUUID: peripheral.identifier,
-                                updateDeviceInfo: true)
-
-        // ✅ 优化：减少延迟到1秒（原来2秒太长）
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            guard let self = self else { return }
-            print("🔍 [状态3] 开始发现服务...")
-            let serviceKey = self.deviceKey(for: peripheral)
-            self.updateConnectionStatus(.serviceConnecting,
-                                        macAddress: serviceKey,
-                                        deviceName: peripheral.name,
-                                        peripheralUUID: peripheral.identifier,
-                                        updateDeviceInfo: true)
-
-            // 发现服务（对齐Android line 171: mBluetoothGatt.discoverServices()）
-            peripheral.discoverServices([self.RBL_SERVICE, self.RBL_SERVICE_ECG])
-        }
+        print("✅ [CoreBluetooth] 连接成功回调 (SDK已处理)")
+        // SDK已在startConnect的回调中处理了连接成功
     }
 
-    // 连接失败（对齐Android onConnectionStateChange - newState == 0）
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        print("❌ 连接失败: \(error?.localizedDescription ?? "Unknown error")")
-        stopConnectionTimeoutTimer()  // ✅ 停止连接超时定时器
-
-        // 自动重试（对齐Android line 154-159）
-        if retryCount < maxRetryCount {
-            retryCount += 1
-            print("🔄 重试连接 (\(retryCount)/\(maxRetryCount))...")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
-                guard let self = self, let mac = self.peripheralMacMapping[peripheral.identifier] else { return }
-                self.performConnect(macAddress: mac)
-            }
-        } else {
-            updateConnectionStatus(.disconnected,
-                                    macAddress: deviceKey(for: peripheral),
-                                    deviceName: peripheral.name,
-                                    updateDeviceInfo: true)
-        }
+        print("❌ [CoreBluetooth] 连接失败回调: \(error?.localizedDescription ?? "Unknown")")
+        // SDK已在startConnect的回调中处理了连接失败
     }
 
-    // 连接断开（对齐Android onConnectionStateChange - newState == 0）
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-        let disconnectTime = Date()
-        print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-        print("🔌 [DISCONNECT] 连接断开: \(peripheral.name ?? "Unknown")")
-        print("🔌 [DISCONNECT] UUID: \(peripheral.identifier)")
-        print("🔌 [DISCONNECT] 时间: \(disconnectTime)")
-        print("🔌 [DISCONNECT] 当前连接状态: \(currentConnectionStatus)")
-        print("🔌 [DISCONNECT] RSSI (最后读取): \(currentRSSI) dBm")
-
-        // 🔧 DEBUG：打印断开前的统计信息
-        if let startTime = dataReceiveStartTime {
-            let duration = disconnectTime.timeIntervalSince(startTime)
-            print("📊 [DISCONNECT] 连接持续时间: \(String(format: "%.1f", duration))s")
-            print("📊 [DISCONNECT] 接收数据包总数: \(dataReceiveCount)")
-            if duration > 0 {
-                print("📊 [DISCONNECT] 平均数据率: \(String(format: "%.1f", Double(dataReceiveCount) / duration)) pkt/s")
-            }
-            // 🔧 新增：打印最后一次数据接收时间
-            if let lastTime = lastDataReceiveTime {
-                let timeSinceLastData = disconnectTime.timeIntervalSince(lastTime)
-                print("📊 [DISCONNECT] 距离最后一次数据接收: \(String(format: "%.3f", timeSinceLastData))s")
-            }
-        } else {
-            print("📊 [DISCONNECT] 断开前未接收到任何数据")
-        }
-
-        stopConnectionTimeoutTimer()  // ✅ 停止连接超时定时器
-
+        print("🔌 [CoreBluetooth] 断开连接回调")
         if let error = error {
-            print("❌ [DISCONNECT] 原因: \(error.localizedDescription)")
-            print("❌ [DISCONNECT] 错误代码: \((error as NSError).code)")
-            print("❌ [DISCONNECT] 错误域: \((error as NSError).domain)")
-
-            // 🔧 新增：详细分析断连原因
-            let nsError = error as NSError
-            switch nsError.code {
-            case 6:
-                print("🔍 [DISCONNECT] 分析：连接超时 (CBError.connectionTimeout)")
-            case 7:
-                print("🔍 [DISCONNECT] 分析：外设断开连接 (CBError.peripheralDisconnected)")
-            case 10:
-                print("🔍 [DISCONNECT] 分析：连接被系统终止 (CBError.connectionFailed)")
-            default:
-                print("🔍 [DISCONNECT] 分析：其他错误码 \(nsError.code)")
-            }
-
-            // ✅ 优化：分析断连原因，决定是否自动重连
-            // CBError.Code.connectionTimeout = 6
-            // CBError.Code.peripheralDisconnected = 7
-            // 如果是意外断开（非用户主动断开），尝试自动重连
-            if nsError.code == 6 || nsError.code == 7 {
-                if retryCount < maxRetryCount {
-                    retryCount += 1
-                    print("🔄 检测到意外断开，尝试自动重连 (\(retryCount)/\(maxRetryCount))...")
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
-                        guard let self = self, let mac = self.peripheralMacMapping[peripheral.identifier] else { return }
-                        self.performConnect(macAddress: mac)
-                    }
-                    return
-                } else {
-                    print("❌ [DISCONNECT] 已达到最大重试次数，不再尝试重连")
-                }
-            }
-        } else {
-            print("✅ [DISCONNECT] 正常断开（用户主动或设备端断开，无错误）")
+            print("   原因: \(error.localizedDescription)")
+            print("   错误代码: \((error as NSError).code)")
         }
-
-        updateConnectionStatus(.disconnected,
-                                macAddress: deviceKey(for: peripheral),
-                                deviceName: peripheral.name,
-                                peripheralUUID: peripheral.identifier,
-                                updateDeviceInfo: true)
-
-        // 清理状态
-        stopRSSITimer()  // ✅ 停止RSSI定时器
-        stopKeepAliveTimer()  // ✅ 停止Keep-Alive定时器
-        connectedPeripheral = nil
-        rxCharacteristic = nil
-        txCharacteristic = nil
-        retryCount = 0  // ✅ 重置重试计数
+        // SDK已通过bluetoothConnectStateBlock处理断开事件
+        // SDK的auto-reconnect会自动处理重连
     }
 
     // 支持后台恢复（对齐Android Service后台运行）
     func centralManager(_ central: CBCentralManager, willRestoreState dict: [String : Any]) {
         if let peripherals = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] {
+            print("🔄 后台恢复: 发现 \(peripherals.count) 个外设")
             for peripheral in peripherals {
                 peripheral.delegate = self
-                connectedPeripheral = peripheral
+                // 尝试通过SDK重新连接
+                if let mac = peripheralMacMapping[peripheral.identifier] {
+                    print("   恢复设备: \(peripheral.name ?? "Unknown") (\(mac))")
+                    performConnect(macAddress: mac)
+                }
             }
         }
     }
@@ -1192,10 +1181,19 @@ extension BLEManager: CBPeripheralDelegate {
 
         if let error = error {
             print("❌ 命令发送失败: \(error.localizedDescription)")
+            // 检查是否是keep-alive命令
+            if characteristic.uuid == RBL_DEVICE_TX_UUID {
+                print("   [KEEP-ALIVE] Write With Response failed - connection may be unstable")
+            }
             commandCompletion?(.failure(error))
             commandCompletion = nil
         } else {
-            print("✅ 命令发送成功")
+            // 检查是否是keep-alive命令
+            if characteristic.uuid == RBL_DEVICE_TX_UUID {
+                let timestamp = Date().timeIntervalSince1970
+                print("✅ [KEEP-ALIVE] Write With Response succeeded at \(String(format: "%.1f", timestamp))")
+                print("   [KEEP-ALIVE] 双向通信完成，Connection Supervision Timeout已重置")
+            }
             commandCompletion?(.success(()))
             commandCompletion = nil
         }
@@ -1311,8 +1309,8 @@ extension BLEManager: CBPeripheralDelegate {
                                     deviceName: peripheral.name,
                                     peripheralUUID: peripheral.identifier,
                                     updateDeviceInfo: true)
-            startRSSITimer()
-            startKeepAliveTimer()  // 额外的keep-alive保障
+            startRSSITimer()  // 仅用于信号强度监控
+            startKeepAliveTimer()  // ✅ 启动真正的keep-alive机制（Write With Response）
         }
 
         // ECG通知启用

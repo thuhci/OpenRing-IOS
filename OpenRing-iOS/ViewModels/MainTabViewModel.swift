@@ -23,6 +23,15 @@ class MainTabViewModel: ObservableObject {
     @Published var isDownloading = false
     @Published var showLoginView = false
 
+    // MARK: - Alert Support（对齐Android Toast）
+    @Published var showAlert = false
+    @Published var alertTitle = ""
+    @Published var alertMessage = ""
+
+    // MARK: - Button State Tracking（对齐Android进度状态）
+    private var isTimeUpdating = false
+    private var isTimeSyncing = false
+
     // MARK: - Services
     private let bleManager = BLEManager.shared
     private let notificationHandler = NotificationHandler.shared
@@ -215,17 +224,25 @@ class MainTabViewModel: ObservableObject {
         }
 
         // VitalSignsProcessor回调
+        // ✅ 关键修复：禁用VitalSignsProcessor的HR回调（对齐Android MainActivity line 451-454）
+        // Android中这个回调是空的，因为HR显示完全由ModelInferenceManager负责
+        // VitalSignsProcessor仅用于信号质量检测，不用于HR显示
         vitalSignsProcessor.onHeartRateUpdate = { [weak self] hr in
-            DispatchQueue.main.async {
-                self?.vitalSigns.heartRate = hr
-                // 注释掉心率更新日志，避免影响蓝牙连接debug
-                // self?.addLog("心率更新: \(hr) BPM")
-            }
+            // ❌ 对齐Android：这里不更新UI！
+            // Android注释：VitalSignsProcessor 的心率计算仅用于实时显示
+            // 实际模型推理在 ModelInferenceManager 中进行
+            //
+            // 保留空回调以维持信号处理流程，但不更新UI
+            // UI的HR显示完全由ModelInferenceManager.onHrPredicted负责
         }
 
         vitalSignsProcessor.onSignalQualityUpdate = { [weak self] quality in
             DispatchQueue.main.async {
                 self?.vitalSigns.signalQuality = quality
+
+                // ✅ 关键修复：将信号质量更新传递给ModelInferenceManager（对齐Android MainActivity）
+                // Android在收到信号质量更新时会调用：inferenceManager.updateSignalQuality(quality)
+                self?.modelInference?.updateSignalQuality(quality)
 
                 // 对齐Android line 467-477：当信号质量为 POOR 或 NO_SIGNAL 时，清空所有生理指标显示
                 if quality == .poor || quality == .noSignal {
@@ -282,29 +299,90 @@ class MainTabViewModel: ObservableObject {
         bleManager.disconnect()
     }
 
-    // MARK: - 时间管理功能
+    // MARK: - 时间管理功能（完全对齐Android line 1837-1920）
     func updateTime() {
-        addLog("同步时间...")
+        // ✅ 对齐Android line 1838-1841：检查连接状态
+        guard let status = deviceInfo?.connectionStatus, status == .connected else {
+            showAlertMessage(title: "Error", message: "Device not connected")
+            return
+        }
+
+        // ✅ 对齐Android line 1843-1846：检查是否正在更新
+        if isTimeUpdating {
+            showAlertMessage(title: "Info", message: "Time update in progress, please wait")
+            return
+        }
+
+        isTimeUpdating = true
+        addLog("[Start Ring Time Update] Using custom command")
+
         bleManager.syncTime { [weak self] result in
-            switch result {
-            case .success:
-                self?.addLog("时间同步成功")
-            case .failure(let error):
-                self?.addLog("时间同步失败: \(error.localizedDescription)")
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isTimeUpdating = false
+
+                switch result {
+                case .success:
+                    self.addLog("[Time Update Complete] Ring time has been successfully updated")
+                    // ✅ 对齐Android line 2345：简单的成功消息
+                    self.showAlertMessage(title: "Success", message: "Ring time updated successfully")
+                case .failure(let error):
+                    self.addLog("Failed to send time update command: \(error.localizedDescription)")
+                    self.showAlertMessage(title: "Error", message: "Failed to update time: \(error.localizedDescription)")
+                }
             }
         }
     }
 
     func calibrate() {
-        addLog("校准设备...")
+        // ✅ 对齐Android line 1888-1891：检查连接状态
+        guard let status = deviceInfo?.connectionStatus, status == .connected else {
+            showAlertMessage(title: "Error", message: "Device not connected")
+            return
+        }
+
+        // ✅ 对齐Android line 1893-1896：检查是否正在校准
+        if isTimeSyncing {
+            showAlertMessage(title: "Info", message: "Time calibration in progress, please wait")
+            return
+        }
+
+        isTimeSyncing = true
+        addLog("[Start Time Calibration Sync] Using custom command")
+
+        // 记录请求时间用于计算往返延迟
+        let requestTime = Date().timeIntervalSince1970
+
         bleManager.calibrate { [weak self] result in
-            switch result {
-            case .success:
-                self?.addLog("校准成功")
-            case .failure(let error):
-                self?.addLog("校准失败: \(error.localizedDescription)")
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isTimeSyncing = false
+
+                switch result {
+                case .success:
+                    // ✅ 对齐Android line 2391-2393：显示详细的校准信息
+                    // 注意：实际的时间差和延迟需要从设备响应中解析
+                    // 这里先显示简化消息，完整实现需要修改NotificationHandler
+                    let roundTripTime = Int(Date().timeIntervalSince1970 - requestTime)
+                    self.addLog("[Time Calibration Result]")
+                    self.addLog("Round trip delay: \(roundTripTime) s")
+                    self.showAlertMessage(
+                        title: "Success",
+                        message: "Time calibration complete\nDelay: \(roundTripTime) s"
+                    )
+                case .failure(let error):
+                    self.addLog("Failed to parse time calibration response: \(error.localizedDescription)")
+                    self.showAlertMessage(title: "Error", message: "Failed to calibrate: \(error.localizedDescription)")
+                }
             }
         }
+    }
+
+    // ✅ Helper方法：显示alert（对齐Android Toast.makeText）
+    private func showAlertMessage(title: String, message: String) {
+        alertTitle = title
+        alertMessage = message
+        showAlert = true
     }
 
     // MARK: - 云端同步功能（对齐Android MainActivity line 2394-2399）
@@ -572,6 +650,10 @@ class MainTabViewModel: ObservableObject {
         isDownloading = false
         downloadProgress = 1.0
         addLog("文件下载完成，保存目录: \(ensureDownloadDirectory().path)")
+
+        // 刷新云同步状态（扫描新下载的离线测量文件）- 对齐Android
+        print("MainTabViewModel: [DEBUG] Batch download completed, calling cloudSync.refreshFileStatus()")
+        cloudSync.refreshFileStatus()
     }
 
     // MARK: - 日志功能（对齐Android MainActivity line 1356-1382）

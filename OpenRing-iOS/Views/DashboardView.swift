@@ -38,6 +38,14 @@ struct DashboardView: View {
                 viewModel.showLoginView = false
             })
         }
+        // ✅ 对齐Android Toast：显示操作反馈alert
+        .alert(isPresented: $viewModel.showAlert) {
+            Alert(
+                title: Text(viewModel.alertTitle),
+                message: Text(viewModel.alertMessage),
+                dismissButton: .default(Text("OK"))
+            )
+        }
     }
 }
 

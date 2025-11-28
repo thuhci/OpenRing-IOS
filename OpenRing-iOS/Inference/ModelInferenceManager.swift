@@ -73,6 +73,12 @@ class ModelInferenceManager {
     private var logFileHandle: FileHandle?
     private var logFilePath: String?
 
+    // 信号质量跟踪（对齐Android line 109）
+    private var currentSignalQuality: SignalQuality = .noSignal
+
+    // ✅ 深度学习HR低值回退阈值（对齐Android line 94）
+    private let DL_HR_FALLBACK_THRESHOLD_BPM = 50
+
     // MARK: - Initialization
     init(listener: Listener) {
         self.listener = listener
@@ -441,15 +447,43 @@ class ModelInferenceManager {
         }
     }
 
-    // MARK: - 数据输入（完全对齐Android onSensorData line 510-557）
+    // MARK: - 信号质量更新（对齐Android line 548-560）
+    /// 更新当前信号质量
+    /// 应该在VitalSignsProcessor更新信号质量时调用
+    func updateSignalQuality(_ quality: SignalQuality) {
+        let previousQuality = self.currentSignalQuality
+        self.currentSignalQuality = quality
+
+        // 当信号质量从非NO_SIGNAL变为NO_SIGNAL时，清空缓冲区
+        if quality == .noSignal && previousQuality != .noSignal {
+            logDebug("Signal quality dropped to NO_SIGNAL, clearing buffers")
+            reset()
+        }
+
+        // 记录信号质量变化
+        if quality == .noSignal || quality == .poor {
+            logDebug("Signal quality is \(quality.rawValue), data buffering will be paused")
+        }
+    }
+
+    // MARK: - 数据输入（完全对齐Android onSensorData line 562-617）
     func onSensorData(green: Int, red: Int, ir: Int, accX: Int16, accY: Int16, accZ: Int16, timestampMs: Int64) {
-        // 逐点接收数据（对齐Android line 512-514）
+        // ✅ 关键修复：只有当信号质量为GOOD/EXCELLENT/FAIR时才缓冲数据（对齐Android line 564-566）
+        guard currentSignalQuality == .good ||
+              currentSignalQuality == .excellent ||
+              currentSignalQuality == .fair else {
+            // 信号质量差时完全跳过数据缓冲
+            logDebug("Skipping data buffering due to poor signal quality: \(currentSignalQuality.rawValue)")
+            return
+        }
+
+        // 逐点接收数据（对齐Android line 569-571）
         greenBuf.append(Float(green))
         redBuf.append(Float(red))   // 采集Red通道
         irBuf.append(Float(ir))
         irBufRR.append(Float(ir))
 
-        // 维护缓冲区大小（对齐Android line 515-528）
+        // 维护缓冲区大小（对齐Android line 572-580）
         let maxSize = sampleRateHz * windowSeconds  // 30秒 × 25Hz = 750 samples
         let maxSizeRR = sampleRateHz * rrWindowSeconds
 
@@ -463,19 +497,19 @@ class ModelInferenceManager {
             irBufRR.removeFirst()
         }
 
-        // 调试：每100个样本记录一次缓冲区状态（对齐Android line 526-530）
+        // 调试：每100个样本记录一次缓冲区状态（对齐Android line 583-587）
         if greenBuf.count % 100 == 0 && greenBuf.count > 0 {
             logDebug("Buffer status: HR/BP/SpO2=\(redBuf.count)/\(maxSize), RR=\(irBufRR.count)/\(maxSizeRR) samples (need \(5 * sampleRateHz) to start)")
         }
 
-        // 推理间隔控制（对齐Android line 530-557）
+        // 推理间隔控制（对齐Android line 589-611）
         let currentTime = Int64(Date().timeIntervalSince1970 * 1000)
 
-        // HR/BP/SpO2推理（每2秒，对齐Android line 530-543）
+        // HR/BP/SpO2推理（每2秒，对齐Android line 589-599）
         if currentTime - lastInferenceTimeMs >= inferenceIntervalMs {
             lastInferenceTimeMs = currentTime
 
-            // 至少需要5秒数据才开始推理（对齐Android line 69-70）
+            // 至少需要5秒数据才开始推理（对齐Android line 590）
             let minSamples = 5 * sampleRateHz  // 5秒 × 25Hz = 125 samples
             if redBuf.count >= minSamples && irBuf.count >= minSamples {
                 let actualSeconds = Float(redBuf.count) / Float(sampleRateHz)
@@ -486,11 +520,11 @@ class ModelInferenceManager {
             }
         }
 
-        // RR推理（每5秒，对齐Android line 545-557）
+        // RR推理（每5秒，对齐Android line 601-611）
         if currentTime - lastInferenceTimeMsRR >= inferenceIntervalMsRR {
             lastInferenceTimeMsRR = currentTime
 
-            // RR至少需要15秒数据（对齐Android line 71）
+            // RR至少需要15秒数据（对齐Android line 602）
             let minSamplesRR = 15 * sampleRateHz
             if irBufRR.count >= minSamplesRR {
                 let actualSeconds = Float(irBufRR.count) / Float(sampleRateHz)
@@ -508,10 +542,10 @@ class ModelInferenceManager {
         }
     }
 
-    // MARK: - 心率推理（完全对齐Android line 620-656）
+    // MARK: - 心率推理（完全对齐Android line 690-783）
     // 关键：HR必须使用和BP/SpO2相同的预处理流程（滤波后再提取）
     private func predictHeartRate() {
-        guard !hrModels.isEmpty else { return }
+        let hrStart = Date().timeIntervalSince1970 * 1000
 
         let inputSize = sampleRateHz * windowSeconds
         let targetLength = targetFs * windowSeconds
@@ -528,7 +562,32 @@ class ModelInferenceManager {
         // 2. 应用滤波器（0.5-3 Hz）- 对齐Android line 598-600
         let filteredRed = SignalFilters.PhysiologicalSignalFilter.filter(resampledRed)
         let filteredIr = SignalFilters.PhysiologicalSignalFilter.filter(resampledIr)
-        logDebug("HR filtered (0.5-3 Hz) - Red range: [\(filteredRed.min()!), \(filteredRed.max()!)], IR range: [\(filteredIr.min()!), \(filteredIr.max()!)]")
+        logDebug("HR filtered (0.5-3 Hz) - Red range: [\(filteredRed.min() ?? 0), \(filteredRed.max() ?? 0)], IR range: [\(filteredIr.min() ?? 0), \(filteredIr.max() ?? 0)]")
+
+        // ✅ 对齐Android line 695-699：检查数据是否足够，不够则使用Classic Peak作为fallback
+        let availableSamples = redBuf.count
+        let requiredSamples = sampleRateHz * windowSeconds
+        let hasFullHrWindow = availableSamples >= requiredSamples
+
+        if !hrModels.isEmpty && !hasFullHrWindow {
+            // 数据不足，使用Classic Peak算法作为临时fallback
+            logDebug("HR fallback: insufficient data for DL (\(availableSamples)/\(requiredSamples)), using classic PEAK temporarily")
+            let hrValue = ClassicAlgorithmProcessor.estimateHrByPeak(filteredIr, sampleRate: targetFs)
+
+            let hrTime = Int64(Date().timeIntervalSince1970 * 1000 - hrStart)
+            if !hrValue.isNaN && hrValue > 0 {
+                var rawValue = Int(hrValue.rounded())
+                rawValue = max(40, min(200, rawValue))
+                let smoothedValue = smoothValue(rawValue: rawValue, history: &hrHistory)
+                listener?.onHrPredicted(bpm: smoothedValue)
+                logDebug("HR=\(smoothedValue) bpm (raw=\(rawValue), classic fallback, \(hrTime)ms)")
+            } else {
+                logDebug("Classic HR estimation failed or invalid (\(hrTime)ms)")
+            }
+            return
+        }
+
+        guard !hrModels.isEmpty else { return }
 
         // 3. 交错组合为双通道 [IR, Red]（对齐Android line 602-609）
         var input = [Float](repeating: 0, count: targetLength * 2)
@@ -587,20 +646,33 @@ class ModelInferenceManager {
             logDebug("HR model \(idx) output: \(value)")
         }
 
+        // ✅ 对齐Android line 760-783：处理预测结果并应用DL低值fallback
+        let hrTime = Int64(Date().timeIntervalSince1970 * 1000 - hrStart)
         if !predictions.isEmpty {
             let avgPrediction = predictions.reduce(0, +) / Float(predictions.count)
-            let hr = Int(avgPrediction.rounded())
-            logDebug("HR raw prediction: \(hr) BPM (avg of \(predictions.count) models)")
+            var dlRawValue = Int(avgPrediction.rounded())
+            var finalRawValue = dlRawValue
 
-            if hr >= 40 && hr <= 200 {
-                let smoothedHR = smoothValue(rawValue: hr, history: &hrHistory)
-                listener?.onHrPredicted(bpm: smoothedHR)
-                logDebug("HR predicted: \(hr) -> smoothed: \(smoothedHR) BPM")
-            } else {
-                logDebug("HR out of range: \(hr) BPM (valid: 40-200)")
+            // ✅ 对齐Android line 765-776：当深度学习HR结果偏低时，尝试使用Peak回退
+            if dlRawValue < DL_HR_FALLBACK_THRESHOLD_BPM {
+                let peakHr = ClassicAlgorithmProcessor.estimateHrByPeak(filteredIr, sampleRate: targetFs)
+                if !peakHr.isNaN && peakHr > 0 {
+                    var peakRaw = Int(peakHr.rounded())
+                    peakRaw = max(40, min(200, peakRaw))
+                    finalRawValue = peakRaw
+                    logDebug("HR DL fallback to Peak: dl_raw=\(dlRawValue) bpm, peak_raw=\(peakRaw) bpm")
+                } else {
+                    logDebug("HR DL value \(dlRawValue) bpm < \(DL_HR_FALLBACK_THRESHOLD_BPM) bpm, but Peak fallback invalid (NaN or <=0) - keep DL value")
+                }
             }
+
+            // ✅ 对齐Android line 778-783：限制范围并平滑
+            finalRawValue = max(40, min(200, finalRawValue))
+            let smoothedValue = smoothValue(rawValue: finalRawValue, history: &hrHistory)
+            listener?.onHrPredicted(bpm: smoothedValue)
+            logDebug("HR=\(smoothedValue) bpm (raw=\(finalRawValue), \(hrTime)ms)")
         } else {
-            logDebug("HR inference failed - no valid predictions from \(hrModels.count) models")
+            logDebug("HR inference failed - no valid predictions from \(hrModels.count) models (\(hrTime)ms)")
         }
     }
 
@@ -770,9 +842,9 @@ class ModelInferenceManager {
         }
     }
 
-    // MARK: - 呼吸率推理（对齐Android line 613-669，使用单通道IR，30秒窗口）
+    // MARK: - 呼吸率推理（完全对齐Android line 901-969）
     private func predictRespiratoryRate() {
-        guard !rrModels.isEmpty else { return }
+        let rrStart = Date().timeIntervalSince1970 * 1000
 
         // RR使用单通道IR，窗口30秒（对齐Android line 616-617）
         let inputSize = sampleRateHz * rrWindowSeconds
@@ -780,14 +852,39 @@ class ModelInferenceManager {
 
         // 重采样IR通道到目标采样率
         guard let resampledIr = resampleBufferWithPadding(buffer: Array(irBufRR), targetLength: targetLength) else {
-            logDebug("RR resample failed")
+            logDebug("RR resample failed due to insufficient data")
             return
         }
         logDebug("RR resampled - IR: \(irBufRR.count)→\(resampledIr.count)")
 
         // 应用呼吸率专用滤波器（0.067-0.5 Hz）
         let filteredIr = SignalFilters.RespiratoryRateFilter.filter(resampledIr)
-        logDebug("RR filtered (0.067-0.5 Hz) - IR range: [\(filteredIr.min()!), \(filteredIr.max()!)]")
+        logDebug("RR filtered (0.067-0.5 Hz) - IR range: [\(filteredIr.min() ?? 0), \(filteredIr.max() ?? 0)]")
+
+        // ✅ 对齐Android line 906-911：检查数据是否足够，不够则使用Classic Peak作为fallback
+        let availableSamples = irBufRR.count
+        let requiredSamples = sampleRateHz * rrWindowSeconds
+        let hasFullRrWindow = availableSamples >= requiredSamples
+
+        if !rrModels.isEmpty && !hasFullRrWindow {
+            // 数据不足，使用Classic Peak算法作为临时fallback
+            logDebug("RR fallback: insufficient data for DL (\(availableSamples)/\(requiredSamples)), using classic PEAK temporarily")
+            let rrValue = ClassicAlgorithmProcessor.estimateRrByPeak(filteredIr, sampleRate: targetFs)
+
+            let rrTime = Int64(Date().timeIntervalSince1970 * 1000 - rrStart)
+            if !rrValue.isNaN && rrValue > 0 {
+                var rawValue = max(8, min(30, Int(rrValue.rounded())))
+                let smoothedValue = smoothValue(rawValue: rawValue, history: &rrHistory)
+                listener?.onRrPredicted(brpm: smoothedValue)
+                logDebug("RR=\(smoothedValue) brpm (raw=\(rawValue), classic fallback, \(rrTime)ms)")
+            } else {
+                logDebug("Classic RR estimation failed or invalid (\(rrTime)ms)")
+            }
+            return
+        }
+
+        guard !rrModels.isEmpty else { return }
+
         var rrInput = filteredIr
 
         // 归一化单通道（对齐Android line 630-644）
@@ -830,16 +927,22 @@ class ModelInferenceManager {
             logDebug("RR model \(idx) output: \(value)")
         }
 
+        // ✅ 对齐Android line 954-968：处理预测结果
+        let rrTime = Int64(Date().timeIntervalSince1970 * 1000 - rrStart)
         if !predictions.isEmpty {
             let avgPrediction = predictions.reduce(0, +) / Float(predictions.count)
-            let rr = max(8, min(30, Int(avgPrediction.rounded())))  // 限制范围8-30 brpm（对齐Android line 663）
-            logDebug("RR raw prediction: \(rr) brpm (avg of \(predictions.count) models)")
+            let rawValue = Int(avgPrediction.rounded())
 
-            let smoothedRR = smoothValue(rawValue: rr, history: &rrHistory)
-            listener?.onRrPredicted(brpm: smoothedRR)
-            logDebug("RR predicted: \(rr) -> smoothed: \(smoothedRR) brpm")
+            // ✅ 对齐Android line 959-963：检查生理范围
+            if rawValue >= 8 && rawValue <= 30 {
+                let smoothedValue = smoothValue(rawValue: rawValue, history: &rrHistory)
+                listener?.onRrPredicted(brpm: smoothedValue)
+                logDebug("RR=\(smoothedValue) brpm (raw=\(rawValue), \(rrTime)ms)")
+            } else {
+                logDebug("RR out of range: \(rawValue) brpm (valid: 8-30, \(rrTime)ms)")
+            }
         } else {
-            logDebug("RR inference failed - no valid predictions from \(rrModels.count) models")
+            logDebug("RR prediction invalid (\(rrTime)ms)")
         }
     }
 
@@ -968,26 +1071,32 @@ class ModelInferenceManager {
         }
     }
 
-    // MARK: - 平滑滤波
+    // MARK: - 平滑滤波（完全对齐Android line 1295-1311）
     private func smoothValue(rawValue: Int, history: inout [Int]) -> Int {
+        // 添加新值到历史记录（对齐Android line 1296）
         history.append(rawValue)
-        if history.count > smoothingWindowSize {
+
+        // 维护窗口大小（对齐Android line 1297-1299）
+        while history.count > smoothingWindowSize {
             history.removeFirst()
         }
 
-        guard history.count >= 3 else { return rawValue }
+        // ✅ 修复：移除guard检查，对齐Android行为（Android无论历史记录多少都计算）
+        // Android不检查history.size()，即使只有1个值也会计算加权平均
 
-        // 使用加权平均，新值权重更高
-        var weightedSum = 0
-        var totalWeight = 0
+        // 计算移动平均（加权：最近的值权重更高）（对齐Android line 1302-1309）
+        var sum = 0
+        var weightSum = 0
+        var weight = 1
 
-        for (index, value) in history.enumerated() {
-            let weight = index + 1
-            weightedSum += value * weight
-            totalWeight += weight
+        for value in history {
+            sum += value * weight
+            weightSum += weight
+            weight += 1  // 线性增加权重，最新值权重最大
         }
 
-        return weightedSum / totalWeight
+        // 返回加权平均（对齐Android line 1310）
+        return Int(Float(sum) / Float(weightSum) + 0.5)  // 四舍五入
     }
 
     // MARK: - 重置
