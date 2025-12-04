@@ -35,6 +35,10 @@ struct SettingsView: View {
                 }
                 .padding(16)
             }
+            .onTapGesture {
+                // ✅ 点击空白区域收起键盘
+                hideKeyboard()
+            }
             .background(Color.background)
             .navigationTitle("Ring Device Settings")
             .navigationBarTitleDisplayMode(.inline)

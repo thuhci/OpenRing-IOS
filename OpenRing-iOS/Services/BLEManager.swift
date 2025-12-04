@@ -110,8 +110,11 @@ class BLEManager: NSObject {
     private func setupNotificationHandlerCallbacks() {
         // 设置设备命令回调，让NotificationHandler可以发送命令（对齐Android）
         let adapter = BLECommandAdapter(bleManager: self)
-        commandAdapter = adapter  // 强引用持有，防止被���放
+        commandAdapter = adapter  // 强引用持有，防止被释放
         notificationHandler.deviceCommandCallback = adapter
+
+        // ✅ 设置电池电量回调，让NotificationHandler可以更新电池电量
+        notificationHandler.batteryLevelCallback = self
     }
 
     /// 命令适配器：将NotificationHandler的命令发送请求转发到BLEManager
@@ -1311,6 +1314,18 @@ extension BLEManager: CBPeripheralDelegate {
                                     updateDeviceInfo: true)
             startRSSITimer()  // 仅用于信号强度监控
             startKeepAliveTimer()  // ✅ 启动真正的keep-alive机制（Write With Response）
+
+            // ✅ 连接成功后立即获取电池电量
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.readBattery { result in
+                    switch result {
+                    case .success:
+                        print("🔋 [初始化] 电池电量查询命令已发送")
+                    case .failure(let error):
+                        print("⚠️ [初始化] 电池电量查询失败: \(error.localizedDescription)")
+                    }
+                }
+            }
         }
 
         // ECG通知启用
@@ -1338,5 +1353,22 @@ extension BLEManager: CBPeripheralDelegate {
         }
 
         onRSSIUpdate?(rssiValue)
+    }
+}
+
+// MARK: - NotificationHandler.BatteryLevelCallback
+extension BLEManager: NotificationHandler.BatteryLevelCallback {
+    /// 电池电量回调处理 - 当NotificationHandler收到0x12命令时调用
+    func onBatteryLevelReceived(level: Int) {
+        print("🔋 [BLE] Battery level updated: \(level)%")
+
+        // 更新 Published 属性，触发 UI 刷新
+        self.batteryLevel = level
+
+        // 同步更新 connectedDevice 中的电池电量
+        if var device = self.connectedDevice {
+            device.batteryLevel = level
+            self.connectedDevice = device
+        }
     }
 }

@@ -1,7 +1,8 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.0 effective-5.10 (swiftlang-6.0.0.9.10 clang-1600.0.26.2)
-// swift-module-flags: -target x86_64-apple-ios15.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-bare-slash-regex -module-name BCLRingSDK
-// swift-module-flags-ignorable: -no-verify-emitted-module-interface
+// swift-compiler-version: Apple Swift version 6.2.1 effective-5.10 (swiftlang-6.2.1.4.8 clang-1700.4.4.1)
+// swift-module-flags: -target x86_64-apple-ios15-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name BCLRingSDK
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.1
+@_exported import BCLRingSDK
 import CoreBluetooth
 import Foil
 import Foundation
@@ -27,7 +28,9 @@ import zlib
   public static func createReadAllInformation() -> SystemSettingCommand
   public static func createSetPersonalInformation(sex: Int, age: Int, height: Int, weight: Int) -> SystemSettingCommand
   public static func createReadPersonalInformation() -> SystemSettingCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetCollectPeriodResponse : BCLResponse {
@@ -56,9 +59,7 @@ import zlib
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetPersonalInformationResponse : BCLResponse {
-  public var success: Bool {
-    get
-  }
+  public var status: Int
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadPersonalInformationResponse : BCLResponse {
@@ -68,10 +69,133 @@ import zlib
   public var age: Int
   @objc deinit
 }
+extension SystemSettingCommand {
+  public static func createSetPPGFrequency(hrFrequency: UInt8, spo2Frequency: UInt8, rawdataFrequency: UInt8) -> SystemSettingCommand
+  public static func createReadPPGFrequency() -> SystemSettingCommand
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetPPGFrequencyResponse : BCLResponse {
+  public var success: Bool {
+    get
+  }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadPPGFrequencyResponse : BCLResponse {
+  public var hrFrequency: UInt8
+  public var spo2Frequency: UInt8
+  public var rawdataFrequency: UInt8
+  @objc deinit
+}
+extension SystemSettingCommand {
+  public static func createSetGyroscopeStatus(status: UInt8) -> SystemSettingCommand
+  public static func createReadGyroscopeStatus() -> SystemSettingCommand
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetGyroscopeStatusResponse : BCLResponse {
+  public var success: Bool {
+    get
+  }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadGyroscopeStatusResponse : BCLResponse {
+  public var status: UInt8
+  @objc deinit
+}
+extension SystemSettingCommand {
+  public static func createSetAccelerometerStatus(status: UInt8) -> SystemSettingCommand
+  public static func createReadAccelerometerStatus() -> SystemSettingCommand
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetAccelerometerStatusResponse : BCLResponse {
+  public var success: Bool {
+    get
+  }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadAccelerometerStatusResponse : BCLResponse {
+  public var status: UInt8
+  @objc deinit
+}
+extension SystemSettingCommand {
+  public static func createSetTemperatureStatus(status: UInt8) -> SystemSettingCommand
+  public static func createReadTemperatureStatus() -> SystemSettingCommand
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetTemperatureStatusResponse : BCLResponse {
+  public var success: Bool {
+    get
+  }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadTemperatureStatusResponse : BCLResponse {
+  public var status: UInt8
+  @objc deinit
+}
+extension SystemSettingCommand {
+  public static func createSetPPGStatus(status: UInt8) -> SystemSettingCommand
+  public static func createReadPPGStatus() -> SystemSettingCommand
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetPPGStatusResponse : BCLResponse {
+  public var success: Bool {
+    get
+  }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadPPGStatusResponse : BCLResponse {
+  public var status: UInt8
+  @objc deinit
+}
+extension SystemSettingCommand {
+  public static func createSetPPGRawDataDuration(duration: Int) -> SystemSettingCommand
+  public static func createReadPPGRawDataDuration() -> SystemSettingCommand
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetPPGRawDataDurationResponse : BCLResponse {
+  public var success: Bool {
+    get
+  }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadPPGRawDataDurationResponse : BCLResponse {
+  public var duration: Int
+  @objc deinit
+}
+extension SystemSettingCommand {
+  public static func createSetAutoCollectionStatus(status: UInt8) -> SystemSettingCommand
+  public static func createReadAutoCollectionStatus() -> SystemSettingCommand
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetAutoCollectionStatusResponse : BCLResponse {
+  public var success: Bool {
+    get
+  }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadAutoCollectionStatusResponse : BCLResponse {
+  public var status: UInt8
+  @objc deinit
+}
+extension SystemSettingCommand {
+  public static func createGoMoreSetPersonalInformation(age: UInt8, gender: UInt8, height: UInt8, weight: UInt8, maxHeartRate: UInt8, normalHeartRate: UInt8, maxOxygenUptake: UInt8) -> SystemSettingCommand
+  public static func createGoMoreReadPersonalInformation() -> SystemSettingCommand
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLGoMoreSetPersonalInformationResponse : BCLResponse {
+  public var status: UInt8
+  public var success: Bool {
+    get
+  }
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLGoMoreReadPersonalInformationResponse : BCLResponse {
+  public var age: UInt8
+  public var gender: UInt8
+  public var height: UInt8
+  public var weight: UInt8
+  public var maxHeartRate: UInt8
+  public var normalHeartRate: UInt8
+  public var maxOxygenUptake: UInt8
+  @objc deinit
+}
 @_inheritsConvenienceInitializers public class HeartRateCommand : BCLCommand {
   public static func createTake(collectTime: Int, collectFrequency: Int, waveformConfig: Int, progressConfig: Int, intervalConfig: Int) -> HeartRateCommand
   public static func createStop() -> HeartRateCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 public enum BCLHeartRateMeasureStatus : UInt8 {
@@ -82,7 +206,9 @@ public enum BCLHeartRateMeasureStatus : UInt8 {
   case busy
   case dataCollectionTimeout
   case completed
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -93,9 +219,11 @@ public struct BCLHeartRateCallbacks {
   public var onStatusChanged: ((BCLHeartRateMeasureStatus) -> Void)?
   public var onMeasureValue: ((Int?, Int?, Int?, Int?) -> Void)?
   public var onWaveform: ((Int, Int, [(Int, Int, Int, Int)]) -> Void)?
-  public var onRRInterval: ((Int, Int, [UInt8]) -> Void)?
+  public var onRRInterval: ((Int, Int, [Int]) -> Void)?
   public var onError: ((BCLError) -> Void)?
-  public init(onProgress: ((Int) -> Void)? = nil, onStatusChanged: ((BCLHeartRateMeasureStatus) -> Void)? = nil, onMeasureValue: ((Int?, Int?, Int?, Int?) -> Void)? = nil, onWaveform: ((Int, Int, [(Int, Int, Int, Int)]) -> Void)? = nil, onRRInterval: ((Int, Int, [UInt8]) -> Void)? = nil, onError: ((BCLError) -> Void)? = nil)
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init(onProgress: ((Int) -> Void)? = nil, onStatusChanged: ((BCLHeartRateMeasureStatus) -> Void)? = nil, onMeasureValue: ((Int?, Int?, Int?, Int?) -> Void)? = nil, onWaveform: ((Int, Int, [(Int, Int, Int, Int)]) -> Void)? = nil, onRRInterval: ((Int, Int, [Int]) -> Void)? = nil, onError: ((BCLError) -> Void)? = nil)
+  #endif
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLHeartRateResponse : BCLResponse {
   public var status: BCLHeartRateMeasureStatus
@@ -104,7 +232,7 @@ public struct BCLHeartRateCallbacks {
   public var stressIndex: Int?
   public var temperature: Int?
   public var waveformData: (Int, Int, [(Int, Int, Int, Int)])?
-  public var rrIntervalData: (Int, Int, [UInt8])?
+  public var rrIntervalData: (Int, Int, [Int])?
   public var progressData: Int?
   public static func setCallbacks(_ callbacks: BCLHeartRateCallbacks, frameId: UInt8)
   @objc deinit
@@ -118,10 +246,16 @@ public protocol BCLServerResponse {
 }
 @_inheritsConvenienceInitializers public class CompositeCommand : BCLCommand {
   public static func createBind(date: Date, timeZone: BCLRingTimeZone) -> CompositeCommand
-  public static func createConnect(date: Date, timeZone: BCLRingTimeZone) -> CompositeCommand
-  public static func createRefresh(date: Date, timeZone: BCLRingTimeZone) -> CompositeCommand
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func createConnect(date: Date, timeZone: BCLRingTimeZone, filterTime: Date?) -> CompositeCommand
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func createRefresh(date: Date, timeZone: BCLRingTimeZone, filterTime: Date?) -> CompositeCommand
+  #endif
   public static func createUnbind() -> CompositeCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLBindRingResponse : BCLResponse {
@@ -197,6 +331,7 @@ public protocol BCLServerResponse {
   public var isBloodPressureMeasurementSupported: Bool
   public var isBloodGlucoseMeasurementSupported: Bool
   public var isFileSystemSupported: Bool
+  public var isGoMoreSleepAlgorithmSupported: Bool
   public var supportedFeaturesDescription: String {
     get
   }
@@ -281,6 +416,7 @@ public protocol BCLServerResponse {
   public var isBloodPressureMeasurementSupported: Bool
   public var isBloodGlucoseMeasurementSupported: Bool
   public var isFileSystemSupported: Bool
+  public var isGoMoreSleepAlgorithmSupported: Bool
   public var supportedFeaturesDescription: String {
     get
   }
@@ -377,6 +513,7 @@ public protocol BCLServerResponse {
   public var isBloodPressureMeasurementSupported: Bool
   public var isBloodGlucoseMeasurementSupported: Bool
   public var isFileSystemSupported: Bool
+  public var isGoMoreSleepAlgorithmSupported: Bool
   public var supportedFeaturesDescription: String {
     get
   }
@@ -404,7 +541,15 @@ public protocol BCLServerResponse {
   public static func createOneKeySelfInspection() -> FixtureTestingCommand
   public static func createCommunicationLoopback(dataLength: Int) -> FixtureTestingCommand
   public static func createCommunicationUpload(isStart: Bool = true) -> FixtureTestingCommand
+  public static func createAgingMode(isMode: Int) -> FixtureTestingCommand
+  public static func createReadAgingMode() -> FixtureTestingCommand
+  public static func configureLinearMotorParameters(pattern: Int, dutyCycle: Int, execution: Int, repetitions: Int) -> FixtureTestingCommand
+  public static func createFDKeyVerification(parameter_1: Int, parameter_2: Int, parameter_3: Int, parameter_4: Int, parameter_5: Int, parameter_6: Int, parameter_7: Int, parameter_8: Int) -> FixtureTestingCommand
+  public static func createReadMCUId() -> FixtureTestingCommand
+  public static func createReset() -> FixtureTestingCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLFixtureTestingOneKeySelfInspectionResponse : BCLResponse {
@@ -465,6 +610,33 @@ public protocol BCLServerResponse {
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLFixtureTestingCommunicationUploadResponse : BCLResponse {
   @objc deinit
 }
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLFixtureTestingAgingSettingResponse : BCLResponse {
+  public var agingMode: Int
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLFixtureTestingAgingReadResponse : BCLResponse {
+  public var totalDurationMinutes: Int
+  public var startTime: Int64
+  public var endTime: Int64
+  public var agingStatus: Int
+  public var maxChargeTemp: Int
+  public var maxChargeTempTime: Int64
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLFixtureTestingConfigureLinearMotorParametersResponse : BCLResponse {
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLFixtureTestingFDKeyVerificationResponse : BCLResponse {
+  public var status: Int?
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLFixtureTestingMCUIdReadResponse : BCLResponse {
+  public var mcu_ID: String?
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLFixtureTestingResetResponse : BCLResponse {
+  @objc deinit
+}
 @_inheritsConvenienceInitializers @objc public class BCLRingLocalSleepModel : NSObject {
   @objc public var hours: Int
   @objc public var minutes: Int
@@ -490,147 +662,515 @@ extension Double {
 }
 extension BCLRingManager {
   public func configLogPath(directoryPath: String = defaultLogDirectoryPath)
-  public func configLogLevels(consoleLogLevel: SwiftyBeaver.Level = .verbose, fileLogLevel: SwiftyBeaver.Level = .verbose)
+  public func configLogLevels(consoleLogLevel: BCLLogLevel = .verbose, fileLogLevel: BCLLogLevel = .verbose)
   public func checkBluetoothPermission(completion: @escaping (CBManagerAuthorization) -> Void)
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startScan(scanResultBlock: @escaping (Result<[BCLDeviceInfoModel], BCLError>) -> Void)
+  #endif
   public func stopScan()
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startConnect(peripheral: CBPeripheral, isAutoReconnect: Bool = false, autoReconnectTimeLimit: TimeInterval = 300, autoReconnectMaxAttempts: Int = 3, connectResultBlock: @escaping (Result<BCLDeviceInfoModel, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startConnect(device: BCLDeviceInfoModel, isAutoReconnect: Bool = false, autoReconnectTimeLimit: TimeInterval = 300, autoReconnectMaxAttempts: Int = 3, connectResultBlock: @escaping (Result<BCLDeviceInfoModel, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startConnect(uuidString: String, isAutoReconnect: Bool = false, autoReconnectTimeLimit: TimeInterval = 300, autoReconnectMaxAttempts: Int = 3, connectResultBlock: @escaping (Result<BCLDeviceInfoModel, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startConnect(macAddress: String, isAutoReconnect: Bool = false, autoReconnectTimeLimit: TimeInterval = 300, autoReconnectMaxAttempts: Int = 3, connectResultBlock: @escaping (Result<BCLDeviceInfoModel, BCLError>) -> Void)
+  #endif
   public func disconnect()
+  #if compiler(>=5.3) && $NonescapableTypes
   public func disconnect(peripheral: CBPeripheral?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startReadRSSI(interval: TimeInterval, readRSSIBlock: @escaping (Result<NSNumber, BCLError>) -> Void)
+  #endif
   public func stopReadRSSI()
+  #if compiler(>=5.3) && $NonescapableTypes
   public func syncTime(date: Date = Date(), timeZone: BCLRingTimeZone = .East8, completion: @escaping (Result<BCLSyncTimeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readTime(completion: @escaping (Result<BCLReadTimeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readFirmware(completion: @escaping (Result<BCLReadFirmwareResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readHardware(completion: @escaping (Result<BCLReadHardwareResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readBattery(completion: @escaping (Result<BCLReadBatteryResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readChargingState(completion: @escaping (Result<BCLReadChargingStateResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readTemperature(completion: @escaping (Result<BCLTemperatureResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readStepCount(completion: @escaping (Result<BCLStepCountResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func clearStepCount(completion: @escaping (Result<BCLClearStepCountResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func queryStepInfo(mac: String, completion: @escaping (Result<Int, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setCollectPeriod(period: Int, completion: @escaping (Result<BCLSetCollectPeriodResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getCollectPeriod(completion: @escaping (Result<BCLGetCollectPeriodResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func restoreFactorySettings(completion: @escaping (Result<BCLRestoreFactorySettingsResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setBluetoothName(name: String, completion: @escaping (Result<BCLSetBluetoothNameResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getBluetoothName(completion: @escaping (Result<BCLReadBluetoothNameResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setPersonalInformation(sex: Int, age: Int, height: Int, weight: Int, completion: @escaping (Result<BCLSetPersonalInformationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getPersonalInformation(completion: @escaping (Result<BCLReadPersonalInformationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func goMoreSetPersonalInformation(age: UInt8, gender: UInt8, height: UInt8, weight: UInt8, maxHeartRate: UInt8, normalHeartRate: UInt8, maxOxygenUptake: UInt8, completion: @escaping (Result<BCLGoMoreSetPersonalInformationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func goMoreGetPersonalInformation(completion: @escaping (Result<BCLGoMoreReadPersonalInformationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setPPGFrequency(hrFrequency: UInt8, spo2Frequency: UInt8, rawdataFrequency: UInt8, completion: @escaping (Result<BCLSetPPGFrequencyResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readPPGFrequency(completion: @escaping (Result<BCLReadPPGFrequencyResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setGyroscopeStatus(status: UInt8, completion: @escaping (Result<BCLSetGyroscopeStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readGyroscopeStatus(completion: @escaping (Result<BCLReadGyroscopeStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setAccelerometerStatus(status: UInt8, completion: @escaping (Result<BCLSetAccelerometerStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readAccelerometerStatus(completion: @escaping (Result<BCLReadAccelerometerStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setTemperatureStatus(status: UInt8, completion: @escaping (Result<BCLSetTemperatureStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readTemperatureStatus(completion: @escaping (Result<BCLReadTemperatureStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setPPGStatus(status: UInt8, completion: @escaping (Result<BCLSetPPGStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readPPGStatus(completion: @escaping (Result<BCLReadPPGStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setPPGRawDataDuration(duration: Int, completion: @escaping (Result<BCLSetPPGRawDataDurationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readPPGRawDataDuration(completion: @escaping (Result<BCLReadPPGRawDataDurationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setAutoCollectionStatus(status: UInt8, completion: @escaping (Result<BCLSetAutoCollectionStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readAutoCollectionStatus(completion: @escaping (Result<BCLReadAutoCollectionStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startBloodOxygen(collectTime: Int, collectFrequency: Int, waveformConfig: Int, progressConfig: Int, completion: @escaping (Result<BCLBloodOxygenResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func stopBloodOxygen(completion: @escaping (Result<BCLStopBloodOxygenResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startBloodPressure(collectTime: Int, waveformConfig: Int, progressConfig: Int, completion: @escaping (Result<BCLBloodPressureResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func stopBloodPressure(completion: @escaping (Result<BCLStopBloodPressureResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startHeartRate(collectTime: Int, collectFrequency: Int, waveformConfig: Int, progressConfig: Int, intervalConfig: Int, callbacks: BCLHeartRateCallbacks, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func stopHeartRate(completion: @escaping (Result<BCLStopHeartRateResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func ppgWaveFormMeasurement(collectTime: Int, waveConfig: Int, progressConfig: Int, waveSetting: Int, completion: @escaping (Result<BCLPPGWaveFormResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func ppgWaveFormStop(completion: @escaping (Result<BCLPPGWaveFormStopResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setSixAxisWorkFrequency(accelerationFrequency: Int, gyroscopeFrequency: Int, completion: @escaping (Result<BCLSetWorkFrequencyResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getSixAxisWorkFrequency(completion: @escaping (Result<BCLGetWorkFrequencyResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getSixAxisAccelerationData(completion: @escaping (Result<BCLReadAccelerationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getSixAxisGyroscopeData(completion: @escaping (Result<BCLReadGyroscopeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getSixAxisAccelerationAndGyroscopeData(completion: @escaping (Result<BCLReadAccelerationAndGyroscopeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getSixAxisRealTimeAccelerationData(completion: @escaping (Result<BCLReadRealTimeAccelerationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getSixAxisRealTimeGyroscopeData(completion: @escaping (Result<BCLReadRealTimeGyroscopeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getSixAxisRealTimeAccelerationAndGyroscopeData(completion: @escaping (Result<BCLReadRealTimeAccelerationAndGyroscopeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func stopSixAxisData(completion: @escaping (Result<BCLCloseSixAxisResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setSixAxisPowerSavingMode(completion: @escaping (Result<BCLSetPowerSavingModeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readUnUploadData(timestamp: TimeInterval = 0, callbacks: BCLDataSyncCallbacks, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readAllHistoryData(timestamp: TimeInterval = 0, callbacks: BCLDataSyncCallbacks, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func deleteRingAllHistoryData(completion: @escaping (Result<BCLDeleteAllHistoryDataResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readGoMoreSleepData(completion: @escaping (Result<BCLGoMoreSleepDataResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getFileList(completion: @escaping (Result<BCLRequestFileListResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getFileData(fileName: String, completion: @escaping (Result<BCLRequestFileDataResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func requestFileDataResume(fileOffset: Int32, fileName: String, completion: @escaping (Result<BCLRequestFileDataResumeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func requestFileDataOneKey(fileIndex: Int, completion: @escaping (Result<BCLRequestFileDataOneKeyResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func deleteFile(fileName: String, completion: @escaping (Result<BCLDeleteFileResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func formatFileSystem(completion: @escaping (Result<BCLFormatFileSystemResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getFileSystemInfo(completion: @escaping (Result<BCLGetFileSystemInfoResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getAutoRecordDataMode(completion: @escaping (Result<BCLGetAutoRecordDataModeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setAutoRecordDataMode(type: Int, completion: @escaping (Result<BCLSetAutoRecordDataModeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getFileSystemStatus(completion: @escaping (Result<BCLGetFileSystemStatusResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func oneKeySelfInspection(completion: @escaping (Result<BCLFixtureTestingOneKeySelfInspectionResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func communicationLoopRateTest(dataLength: Int = 10, completion: @escaping (Result<BCLFixtureTestingCommunicationLoopbackResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setAgingMode(mode: Int = 0, completion: @escaping (Result<BCLFixtureTestingAgingSettingResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func readAgingModeInfo(completion: @escaping (Result<BCLFixtureTestingAgingReadResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func fdKeyVerification(parameter_1: Int, parameter_2: Int, parameter_3: Int, parameter_4: Int, parameter_5: Int, parameter_6: Int, parameter_7: Int, parameter_8: Int, completion: @escaping (Result<BCLFixtureTestingFDKeyVerificationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func mcuIDRead(completion: @escaping (Result<BCLFixtureTestingMCUIdReadResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func reset(completion: @escaping (Result<BCLFixtureTestingResetResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func configureLinearMotorParameters(pattern: Int, dutyCycle: Int, execution: Int, repetitions: Int, completion: @escaping (Result<BCLFixtureTestingConfigureLinearMotorParametersResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func appEventBindRing(date: Date, timeZone: BCLRingTimeZone, completion: @escaping (Result<BCLBindRingResponse, BCLError>) -> Void)
-  public func appEventConnectRing(date: Date, timeZone: BCLRingTimeZone, callbacks: BCLDataSyncCallbacks, completion: @escaping (Result<BCLConnectRingResponse, BCLError>) -> Void)
-  public func appEventRefreshRing(date: Date, timeZone: BCLRingTimeZone, callbacks: BCLDataSyncCallbacks, completion: @escaping (Result<BCLRefreshRingResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func appEventConnectRing(date: Date, timeZone: BCLRingTimeZone, filterTime: Date? = nil, callbacks: BCLDataSyncCallbacks, completion: @escaping (Result<BCLConnectRingResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func appEventRefreshRing(date: Date, timeZone: BCLRingTimeZone, filterTime: Date? = nil, callbacks: BCLDataSyncCallbacks, completion: @escaping (Result<BCLRefreshRingResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setHIDMode(touchMode: Int, gestureMode: Int, systemType: Int, deviceModelName: String, screenHeightPixel: Int, screenWidthPixel: Int, completion: @escaping (Result<BCLSetHIDModeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getHIDFunctionCode(completion: @escaping (Result<BCLGetHIDFunctionCodeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getCurrentHIDMode(completion: @escaping (Result<BCLGetCurrentHIDModeResponse, BCLError>) -> Void)
+  #endif
   public func getMobileDeviceModelName() -> String
   public func getMobileDeviceScreenWidthPixel() -> Int
   public func getMobileDeviceScreenHeightPixel() -> Int
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setGestureFunction(swipeUpGesture: Int, swipeDownGesture: Int, snapGesture: Int, pinchGesture: Int, completion: @escaping (Result<BCLSetGestureFunctionResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readGestureFunction(completion: @escaping (Result<BCLReadGestureFunctionResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startTakeECG(completion: @escaping (Result<BCLTakeECGResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startTakeECGSimulator(completion: @escaping (Result<BCLTakeECGSimulatorResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func stopECG(completion: @escaping (Result<BCLStopECGResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startPWTT(collectTime: Int, collectFrequency: Int, waveformConfig: Int, completion: @escaping (Result<BCLTakePWTTResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func stopPWTT(completion: @escaping (Result<BCLStopPWTTResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startSixAxis(completion: @escaping (Result<BCLTenMeterGameSixAxisDataGameStartResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startThreeAxis(completion: @escaping (Result<BCLTenMeterGameThreeAxisDataGameStartResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func stop(completion: @escaping (Result<BCLTenMeterGameStopResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func accelerationCalibration(completion: @escaping (Result<BCLTenMeterGameAccelerationCalibrationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func controlPCMFormatAudio(isOpen: Bool, completion: @escaping (Result<BCLControlPCMFormatResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func controlADPCMFormatAudio(isOpen: Bool, completion: @escaping (Result<BCLControlADPCMFormatResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setActivePushAudioInfo(audioType: BCLAudioType, completion: @escaping (Result<BCLSetActivePushAudioInfoResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getActivePushAudioInfo(completion: @escaping (Result<BCLGetActivePushAudioInfoResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func ringStartRecording(isOpen: Bool, completion: @escaping (Result<BCLRingStartRecordingResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func convertAdpcmToPcm(adpcmData: Data) -> Data?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @available(*, deprecated, message: "请改用 startSportMode(sportType: Int,completion: @escaping (Result<BCLStartSportModeResponse, BCLError>) -> Void)，数据回调请使用 BCLRingManager.shared.sportDataBlock 进行接收，并使用 BCLRingManager.shared.passiveStopBlock 进行接收被动停止回调")
   public func startSportMode(sportType: Int, completion: @escaping (Result<BCLStartSportModeResponse, BCLError>) -> Void, sportDataCallback: @escaping (BCLSportDataResponse) -> Void, passiveStopCallback: @escaping (BCLSportModePassiveStopResponse) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func startSportMode(sportType: Int, recordDuration: UInt32? = nil, sliceDuration: UInt32? = nil, completion: @escaping (Result<BCLStartSportModeResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func stopSportMode(completion: @escaping (Result<BCLSportModeStopResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @available(*, deprecated, message: "请改用 requestMissingPointsSportMode() 无回调版本，数据回调请使用 BCLRingManager.shared.sportDataMissingPointsBlock 进行接收")
   public func requestMissingPointsSportMode(completion: @escaping (Result<BCLMissingPointsResponse, BCLError>) -> Void)
+  #endif
+  public func requestMissingPointsSportMode()
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setTimedStartSportMode(collectionMode: Int, startTime: TimeInterval, endTime: TimeInterval, completion: @escaping (Result<BCLSetTimedStartResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getTimedStartSportMode(completion: @escaping (Result<BCLGetTimedStartResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setAlarmClock(items: [BCLAlarmClockData], completion: @escaping (Result<BCLSetAlarmClockResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readAlarmClock(completion: @escaping (Result<BCLReadAlarmClockResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setHoliday(holidayData: BCLHolidayData, completion: @escaping (Result<BCLSetHolidayResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readHoliday(year: Int, completion: @escaping (Result<BCLReadHolidayResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func linearMotorTimerVibration(seconds: Int, type: BCLVibrationMotorType, completion: @escaping (Result<BCLLinearMotorTimerVibrationResponse, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func linearMotorImmediateVibration(type: BCLVibrationMotorType, completion: @escaping (Result<BCLLinearMotorImmediateVibrationResponse, BCLError>) -> Void)
+  #endif
 }
 extension BCLRingManager {
+  #if compiler(>=5.3) && $NonescapableTypes
   public func createToken(apiKey: String, userIdentifier: String, completion: @escaping (Result<String, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func refreshToken(completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func checkFirmwareUpdate(version: String, completion: @escaping (Result<BCLFirmwareVersionInfo, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func downloadFirmware(url: String, fileName: String, destinationPath: String, progress: @escaping (Double) -> Void, completion: @escaping (Result<String, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getFirmwareVersionList(category: String, completion: @escaping (Result<[FirmwareVersionItem], BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func uploadHistory(historyData: [BCLRingDBModel], mac: String, completion: @escaping (Result<Void, BCLError>) -> Void)
-  public func getSleepData(date: Date, timeZone: BCLRingTimeZone, completion: @escaping (Result<BCLRingSleepModel, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getSleepData(date: Date, timeZone: BCLRingTimeZone = .East8, completion: @escaping (Result<BCLRingSleepModel, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getSleepDataByTimeRange(datas: [String], completion: @escaping (Result<[BCLRingSleepDayModel], BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func loadUserLatestHistory(completion: @escaping (Result<BCLRingDBModel, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func uploadBloodPressureData(mac: String, waveData: [(Int, Int, Int, Int, Int)], completion: @escaping (Result<(Int, Int), BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func uploadBloodGlucoseData(mac: String, waveData: [(Int, Int, Int, Int, Int)], completion: @escaping (Result<Double, BCLError>) -> Void)
+  #endif
   public func compressWaveData(waveData: String) -> String
   public func decompressWaveData(compressWaveData: String) -> String
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getServerStepCalculationResult(completion: @escaping (Result<Int, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getServerDeviceHistory(mac: String? = nil, startTime: Int64, endTime: Int64, completion: @escaping (Result<[BCLRingDBModel], BCLError>) -> Void)
+  #endif
 }
 extension BCLRingManager {
+  #if compiler(>=5.3) && $NonescapableTypes
   public func queryAllHistoryData(macString: String, completion: @escaping (Result<[BCLRingDBModel], BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func queryHistoryData(startTime: Int64? = nil, endTime: Int64? = nil, macString: String, limit: Int = 1000, completion: @escaping (Result<[BCLRingDBModel], BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func queryLastHistoryData(macString: String, completion: @escaping (Result<BCLRingDBModel, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func insertHistoryData(dataModel: BCLRingDBModel, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func insertHistoryDataSync(dataModel: BCLRingDBModel, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func insertHistoryDataAsync(dataModels: [BCLRingDBModel], completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func insertHistoryDataSync(dataModels: [BCLRingDBModel], completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func deleteDBAllHistoryData(completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func deleteDBHistoryData(startTime: Int64, endTime: Int64, completion: @escaping (Result<Void, BCLError>) -> Void)
-  public func compressLogAndDataFiles(completion: @escaping (Result<(String, Data), BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func compressLogAndDataFiles(fromDate: String? = nil, completion: @escaping (Result<(String, Data), BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func cleanCompressedFiles(completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
 }
 extension BCLRingManager {
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getDatabaseVersion(completion: @escaping (Result<Int, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func upgradeDatabase(to newVersion: Int, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func checkAndUpgradeDatabase(to targetVersion: Int, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
   public func checkNeedMigrateHistoryData() -> Bool
   public func getOldDatabaseRecordCount() -> Int
+  #if compiler(>=5.3) && $NonescapableTypes
   public func migrateHistoryData(mac: String, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
 }
 extension BCLRingManager {
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getOTAType(firmwareVersion: String?, completion: @escaping (BCLOTAType) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func apolloUpgradeFirmware(filePath: String, progressHandler: ((Float) -> Void)? = nil, completion: @escaping (Result<Void, BCLError>) -> Void)
+  #endif
   public func stopApolloUpgrade()
   public func setApolloUpgradeMTU(_ size: Int)
 }
 extension BCLRingManager {
+  #if compiler(>=5.3) && $NonescapableTypes
   public func nrfUpgradeFirmware(filePath: String, fileName: String, progressHandler: ((Int) -> Void)? = nil, completion: @escaping (Result<BCLNrfUpgradeState.Stage, BCLError>) -> Void)
+  #endif
 }
 extension BCLRingManager {
+  #if compiler(>=5.3) && $NonescapableTypes
   public func phyUpgradeFirmware(filePath: String, progressHandler: @escaping (Double) -> Void, completion: @escaping (Result<BCLPhyUpgradeState, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func phyBootModeUpgrade(filePath: String, device: BCLDeviceInfoModel, peripheral: CBPeripheral, progressHandler: @escaping (Double) -> Void, completion: @escaping (Result<BCLPhyBootModeUpgradeState, BCLError>) -> Void)
+  #endif
 }
 extension BCLRingManager {
   public func localCalorieAndDistanceCounting(stepCount: Int, height: Double, weight: Double) -> (Double, Double)
+  #if compiler(>=5.3) && $NonescapableTypes
   public func calculateSleepLocally(targetDate: Date, macString: String?) -> BCLRingLocalSleepModel
+  #endif
+}
+extension BCLRingManager {
+  #if compiler(>=5.3) && $NonescapableTypes
+  @discardableResult
+  public func sendCustomCommand(commandData: Data, timeout: TimeInterval? = nil, callback: @escaping (Data) -> Void) -> Result<String, BCLError>
+  #endif
+  public func stopCustomCommand(commandId: String)
+  public func stopAllCustomCommands()
+}
+extension BCLRingManager {
+  public func startDataRateStatistics()
+  public func stopDataRateStatistics()
+  public func resetDataRateStatistics()
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getCurrentDataRateInfo() -> BCLDataReceiveRateInfo?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var dataReceiveRateObservable: Observable<BCLDataReceiveRateInfo?> {
+    get
+  }
+  #endif
+  public var formattedDataReceiveRate: String {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setDataRateChangeCallback(_ block: ((BCLDataReceiveRateInfo?) -> Void)?)
+  #endif
+  public var isDataRateStatisticsActive: Bool {
+    get
+  }
 }
 public struct BCLApolloResponse {
   public enum CharacteristicType {
@@ -649,7 +1189,9 @@ public enum BCLFirmwareCommand : UInt8 {
   case data
   case verify
   case reset
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -670,7 +1212,9 @@ public struct BCLFirmwareProgress {
 @_inheritsConvenienceInitializers public class BloodPressureCommand : BCLCommand {
   public static func createTake(collectTime: Int, waveformConfig: Int, progressConfig: Int) -> BloodPressureCommand
   public static func createStop() -> BloodPressureCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 public enum BCLBloodPressureMeasureStatus : UInt8 {
@@ -681,7 +1225,9 @@ public enum BCLBloodPressureMeasureStatus : UInt8 {
   case busy
   case dataCollectionTimeout
   case completed
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -693,7 +1239,9 @@ public struct BCLBloodPressureCallbacks {
   public var onMeasureValue: ((Int?, Int?, Int?) -> Void)?
   public var onWaveform: ((Int, Int, WaveformDataType) -> Void)?
   public var onError: ((BCLError) -> Void)?
+  #if compiler(>=5.3) && $NonescapableTypes
   public init(onProgress: ((Int) -> Void)? = nil, onStatusChanged: ((BCLBloodPressureMeasureStatus) -> Void)? = nil, onMeasureValue: ((Int?, Int?, Int?) -> Void)? = nil, onWaveform: ((Int, Int, WaveformDataType) -> Void)? = nil, onError: ((BCLError) -> Void)? = nil)
+  #endif
 }
 public enum WaveformDataType {
   case greenOnly([Int])
@@ -717,7 +1265,9 @@ public enum WaveformDataType {
 @_inheritsConvenienceInitializers public class StepCommand : BCLCommand {
   public static func createRead() -> StepCommand
   public static func createClearRealTimeStep() -> StepCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLStepCountResponse : BCLResponse {
@@ -740,7 +1290,9 @@ public enum WaveformDataType {
   public static func createSetWorkFrequency(accelerationFrequency: Int, gyroscopeFrequency: Int) -> SixAxisCommand
   public static func createGetWorkFrequency() -> SixAxisCommand
   public static func createSetPowerSavingMode() -> SixAxisCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLCloseSixAxisResponse : BCLResponse {
@@ -814,6 +1366,22 @@ public enum WaveformDataType {
     get
     set
   }
+  @objc public enum NetworkRegion : Int, CaseIterable {
+    case domestic = 0
+    case overseas = 1
+    #if compiler(>=5.3) && $NonescapableTypes
+    public init?(rawValue: Swift.Int)
+    #endif
+    public typealias AllCases = [BCLRingSDK.BCLRingManager.NetworkRegion]
+    public typealias RawValue = Swift.Int
+    nonisolated public static var allCases: [BCLRingSDK.BCLRingManager.NetworkRegion] {
+      get
+    }
+    public var rawValue: Swift.Int {
+      get
+    }
+  }
+  public var networkRegion: NetworkRegion
   public var commandTimeout: TimeInterval {
     get
     set
@@ -833,15 +1401,26 @@ public enum WaveformDataType {
     get
   }
   public var deviceIsDidConnectedBlock: ((BCLBluetoothDeviceState.BCLSimpleState) -> Void)?
+  #if compiler(>=5.3) && $NonescapableTypes
   public var pendingPeripheralDeviceInfoObservable: Observable<BCLDeviceInfoModel?> {
     get
   }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var pendingDeviceInfo: BCLDeviceInfoModel? {
+    get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public var connectedPeripheralDeviceInfoObservable: Observable<BCLDeviceInfoModel?> {
     get
   }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public var currentConnectedDevice: BCLDeviceInfoModel? {
     get
   }
+  #endif
   public var batteryNotifyObservable: Observable<Int> {
     get
   }
@@ -850,9 +1429,12 @@ public enum WaveformDataType {
   public var sportDataBlock: ((BCLSportDataResponse) -> Void)?
   public var passiveStopBlock: ((BCLSportModePassiveStopResponse) -> Void)?
   public var sportDataMissingPointsBlock: ((BCLMissingPointsResponse) -> Void)?
+  public var keyEventBlock: ((BCLKeyEventTypeResponse) -> Void)?
+  public var keyEventRawDataBlock: ((BCLKeyEventRawDataResponse) -> Void)?
   public var isAutoReconnectEnabled: Bool
   public var autoReconnectTimeLimit: TimeInterval
   public var autoReconnectMaxAttempts: Int
+  final public let dataRateStatisticsTool: BCLRingSDK.BCLRateStatisticsTool
   @objc deinit
 }
 extension BCLRingManager {
@@ -865,30 +1447,60 @@ extension BCLRingManager : CBCentralManagerDelegate {
   @objc dynamic public func centralManagerDidUpdateState(_ central: CBCentralManager)
   @objc dynamic public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral)
   @objc dynamic public func centralManager(_ central: CBCentralManager, willRestoreState dict: [String : Any])
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: (any Error)?)
+  #endif
   @objc dynamic public func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String : Any], rssi RSSI: NSNumber)
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, timestamp: CFAbsoluteTime, isReconnecting: Bool, error: (any Error)?)
+  #endif
 }
 extension BCLRingManager : CBPeripheralDelegate {
   @objc dynamic public func peripheralDidUpdateName(_ peripheral: CBPeripheral)
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: (any Error)?)
+  #endif
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didModifyServices invalidatedServices: [CBService])
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didWriteValueFor descriptor: CBDescriptor, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor descriptor: CBDescriptor, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didDiscoverDescriptorsFor characteristic: CBCharacteristic, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didOpen channel: CBL2CAPChannel?, error: (any Error)?)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic public func peripheral(_ peripheral: CBPeripheral, didDiscoverIncludedServicesFor service: CBService, error: (any Error)?)
+  #endif
 }
 public enum BCLAudioType : UInt8 {
   case pcm
   case adpcm
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -899,7 +1511,10 @@ public enum BCLAudioType : UInt8 {
   public static func createControlADPCMFormat(isOpen: Bool) -> AudioCommand
   public static func createSetActivePushAudioInfo(audioType: BCLAudioType) -> AudioCommand
   public static func createGetActivePushAudioInfo() -> AudioCommand
+  public static func createRingStartRecording(isOpen: Bool) -> AudioCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLControlPCMFormatResponse : BCLResponse {
@@ -925,12 +1540,66 @@ public enum BCLAudioType : UInt8 {
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLRingActivePushAudioCompleteResponse : BCLResponse {
   @objc deinit
 }
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLRingStartRecordingResponse : BCLResponse {
+  public var status: Int
+  @objc deinit
+}
+public struct BCLDataReceiveRateInfo {
+  public let totalPacketsReceived: Int
+  public let packetsPerSecond: Int
+  public let bytesPerSecond: Int
+  public let averagePacketSize: Double
+  public let startTime: Date
+  public let lastReceiveTime: Date
+  public let elapsedSeconds: TimeInterval
+  public var description: String {
+    get
+  }
+  public var formattedByteRate: String {
+    get
+  }
+}
+public class BCLRateStatisticsTool {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var dataReceiveRateObservable: Observable<BCLDataReceiveRateInfo?> {
+    get
+  }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var currentRateInfo: BCLDataReceiveRateInfo? {
+    get
+  }
+  #endif
+  public var rateChangeBlock: ((BCLDataReceiveRateInfo?) -> Void)?
+  public init()
+  @objc deinit
+  public func startStatistics()
+  public func stopStatistics()
+  public func recordDataReceived(dataSize: Int)
+  public func resetStatistics()
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getCurrentStatistics() -> BCLDataReceiveRateInfo?
+  #endif
+}
+extension BCLRateStatisticsTool {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func recordDataReceived(_ data: Data?)
+  #endif
+  public var isStatisticsActive: Bool {
+    get
+  }
+  public var formattedCurrentRate: String {
+    get
+  }
+}
 @_inheritsConvenienceInitializers public class TenMeterGameCommand : BCLCommand {
   public static func sixAxisDataGameStart() -> TenMeterGameCommand
   public static func threeAxisDataGameStart() -> TenMeterGameCommand
   public static func stop() -> TenMeterGameCommand
   public static func accelerationCalibration() -> TenMeterGameCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLTenMeterGameSixAxisDataGameStartResponse : BCLResponse {
@@ -991,7 +1660,9 @@ public enum ManufacturerIdentifier {
   case Apollo = 1
   case Nordic = 2
   case Phy = 3
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -1056,7 +1727,9 @@ public struct BCLBluetoothDeviceState {
   public var description: String {
     get
   }
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -1072,7 +1745,9 @@ public struct BCLBluetoothDeviceState {
   public var description: String {
     get
   }
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -1086,9 +1761,25 @@ public enum BCLSystemTypeHIDMode : UInt8 {
   public var description: String {
     get
   }
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
+    get
+  }
+}
+public struct TimeZoneInfo {
+  public let identifier: String
+  public let totalOffsetHours: Double
+  public let standardOffsetHours: Double
+  public let isDaylightSaving: Bool
+  public let daylightOffsetHours: Double
+  public let nextTransition: Date?
+  public var offsetDescription: String {
+    get
+  }
+  public var daylightSavingDescription: String {
     get
   }
 }
@@ -1119,10 +1810,17 @@ public enum BCLSystemTypeHIDMode : UInt8 {
   case West2 = 0xFE
   case West1 = 0xFF
   public static func getCurrentSystemTimeZone() -> BCLRingTimeZone
+  public static func getCurrentSystemTimeZoneInfo() -> (bclTimeZone: BCLRingTimeZone, info: TimeZoneInfo)
+  public static func calculateBCLTimeZone(for timeZone: TimeZone) -> BCLRingTimeZone
   public var region: Region {
     get
   }
+  public var timeZoneOffset: Int {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.Int)
+  #endif
   public typealias RawValue = Swift.Int
   public var rawValue: Swift.Int {
     get
@@ -1131,7 +1829,9 @@ public enum BCLSystemTypeHIDMode : UInt8 {
 @_inheritsConvenienceInitializers public class VersionCommand : BCLCommand {
   public static func createReadFirmware() -> VersionCommand
   public static func createReadHardware() -> VersionCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadFirmwareResponse : BCLResponse {
@@ -1150,20 +1850,35 @@ public enum BCLSystemTypeHIDMode : UInt8 {
   public func copyFileFromBundle(fileName: String, fileExtension: String, toDirectory directory: String = "Files") throws -> String
   public func getFiles(inDirectory directory: String = "Files") -> [String]
   public func fileExists(fileName: String, fileExtension: String, inDirectory directory: String = "Files") -> Bool
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getFilePath(fileName: String, fileExtension: String, inDirectory directory: String = "Files") -> String?
+  #endif
   public func deleteFile(fileName: String, fileExtension: String, inDirectory directory: String = "Files") throws
+  #if compiler(>=5.3) && $NonescapableTypes
   public func getFileSize(fileName: String, fileExtension: String, inDirectory directory: String = "Files") -> UInt64?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readFile(fileName: String, fileExtension: String, inDirectory directory: String = "Files") -> Data?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public func readFileFromPath(_ filePath: String) -> Data?
+  #endif
   public func fileExistsAtPath(_ filePath: String) -> Bool
+  public func getDocumentPath() -> String
   @objc deinit
 }
 @_inheritsConvenienceInitializers public class SportModeCommand : BCLCommand {
-  public static func createStart(sportType: Int) -> SportModeCommand
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func createStart(sportType: Int, recordDuration: UInt32? = nil, sliceDuration: UInt32? = nil) -> SportModeCommand
+  #endif
   public static func createRequestMissingPoints() -> SportModeCommand
   public static func createStop() -> SportModeCommand
   public static func createPassiveStop() -> SportModeCommand
+  public static func createSetTimedStart(collectionMode: Int, startTime: TimeInterval, endTime: TimeInterval) -> SportModeCommand
+  public static func createGetTimedStart() -> SportModeCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLStartSportModeResponse : BCLResponse {
@@ -1192,11 +1907,21 @@ public enum BCLSystemTypeHIDMode : UInt8 {
   public var isWearInterrupt: Int?
   @objc deinit
 }
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetTimedStartResponse : BCLResponse {
+  public var status: Int?
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLGetTimedStartResponse : BCLResponse {
+  public var collectionMode: Int?
+  public var startTime: TimeInterval?
+  public var endTime: TimeInterval?
+  @objc deinit
+}
 public struct BCLTokenResponse : Codable, BCLServerResponse {
   public let message: String
   public let status: Int
+  public init(from decoder: Decoder) throws
   public func encode(to encoder: any Swift.Encoder) throws
-  public init(from decoder: any Swift.Decoder) throws
 }
 public struct BCLRefreshTokenResponse : Codable, BCLServerResponse {
   public var status: Int {
@@ -1240,7 +1965,9 @@ public struct FirmwareVersionItem : Codable {
 @_inheritsConvenienceInitializers public class PPGWaveFormCommand : BCLCommand {
   public static func createTake(collectTime: Int, waveConfig: Int, progressConfig: Int, waveSetting: Int) -> PPGWaveFormCommand
   public static func createStop() -> PPGWaveFormCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 public enum BCLPPGWaveFormMeasureStatus : UInt8 {
@@ -1251,7 +1978,9 @@ public enum BCLPPGWaveFormMeasureStatus : UInt8 {
   case busy
   case dataCollectionTimeout
   case completed
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -1264,7 +1993,9 @@ public struct BCLPPGWaveFormCallbacks {
   public var onWaveform0: ((Int, Int, [Int]) -> Void)?
   public var onWaveform1: ((Int, Int, [(Int, Int)]) -> Void)?
   public var onError: ((BCLError) -> Void)?
+  #if compiler(>=5.3) && $NonescapableTypes
   public init(onProgress: ((Int) -> Void)? = nil, onStatusChanged: ((BCLPPGWaveFormMeasureStatus) -> Void)? = nil, onMeasureValue: ((Int?, Int?) -> Void)? = nil, onWaveform0: ((Int, Int, [Int]) -> Void)? = nil, onWaveform1: ((Int, Int, [(Int, Int)]) -> Void)? = nil, onError: ((BCLError) -> Void)? = nil)
+  #endif
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLPPGWaveFormResponse : BCLResponse {
   public var status: BCLPPGWaveFormMeasureStatus
@@ -1314,9 +2045,11 @@ public enum BCLError : Error {
     case httpError(Int)
     case decodingError(Error)
     case tokenError(String)
+    #if compiler(>=5.3) && $NonescapableTypes
     public var localizedDescription: String? {
       get
     }
+    #endif
   }
   public enum ScanError : Error {
     case scanFailed
@@ -1350,6 +2083,9 @@ public enum BCLError : Error {
     case notConnected
     case invalidUUID
     case invalidMACAddress
+    case deviceNotInPhyBootMode
+    case phyBootModeDisconnect
+    case characteristicNotAvailable
     public static func == (a: BCLRingSDK.BCLError.ConnectionError, b: BCLRingSDK.BCLError.ConnectionError) -> Swift.Bool
     public func hash(into hasher: inout Swift.Hasher)
     public var hashValue: Swift.Int {
@@ -1519,6 +2255,8 @@ public enum BCLError : Error {
     case versionMismatch
     case interrupted
     case corruptedFile
+    case noUpdateAvailable
+    case invalidFirmwareInfo
     public static func == (a: BCLRingSDK.BCLError.OTAError, b: BCLRingSDK.BCLError.OTAError) -> Swift.Bool
     public func hash(into hasher: inout Swift.Hasher)
     public var hashValue: Swift.Int {
@@ -1626,7 +2364,9 @@ public protocol BCLCommandProtocol {
   var frameId: UInt8 { get }
   var cmd: UInt8 { get }
   var subCmd: UInt8 { get }
+  #if compiler(>=5.3) && $NonescapableTypes
   var data: Data? { get }
+  #endif
   var serviceType: BCLServiceType { get }
   func getCommandData() -> Data
 }
@@ -1668,7 +2408,9 @@ public class BCLCommand : BCLCommandProtocol, CommandIdentifiable {
   public var serviceType: BCLServiceType
   final public let priority: CommandPriority
   public var isContinuous: Bool
+  #if compiler(>=5.3) && $NonescapableTypes
   public init(frameType: UInt8 = 0x00, cmd: UInt8, subCmd: UInt8, data: Data? = nil, serviceType: BCLServiceType = .base, isContinuous: Bool = false, priority: CommandPriority = .normal)
+  #endif
   public static func == (lhs: BCLCommand, rhs: BCLCommand) -> Bool
   public var hexString: String {
     get
@@ -1701,6 +2443,8 @@ extension BCLCommand {
     public static let tenMeterGame: UInt8
     public static let audio: UInt8
     public static let vibrationMotor: UInt8
+    public static let keyEvent: UInt8
+    public static let ledDiaplayEvent: UInt8
   }
   public struct SubCmdType {
     public struct Time {
@@ -1763,6 +2507,7 @@ extension BCLCommand {
       public static let stopUploadLocalData: UInt8
       public static let deleteAllLocalData: UInt8
       public static let readLocalDataMemory: UInt8
+      public static let readGoMoreSleepData: UInt8
       public static let negativeResponse: UInt8
       public static let requestFileList: UInt8
       public static let requestFileData: UInt8
@@ -1772,6 +2517,11 @@ extension BCLCommand {
       public static let setAutoRecordMode: UInt8
       public static let getAutoRecordMode: UInt8
       public static let getFileSystemStatus: UInt8
+      public static let requestFileDataResume: UInt8
+      public static let requestFileDataOneKey: UInt8
+      public static let fileUploadResponse: UInt8
+      public static let fileUploadProgress: UInt8
+      public static let fileDataOneKeyProgress: UInt8
       public static let writeHistoryRecord: UInt8
     }
     public struct SystemSetting {
@@ -1783,12 +2533,30 @@ extension BCLCommand {
       public static let readAllInformation: UInt8
       public static let setPersonalInformation: UInt8
       public static let readPersonalInformation: UInt8
+      public static let setPPGFrequency: UInt8
+      public static let readPPGFrequency: UInt8
+      public static let setGyroscopeStatus: UInt8
+      public static let readGyroscopeStatus: UInt8
+      public static let setAccelerometerStatus: UInt8
+      public static let readAccelerometerStatus: UInt8
+      public static let setTemperatureStatus: UInt8
+      public static let readTemperatureStatus: UInt8
+      public static let setPPGStatus: UInt8
+      public static let readPPGStatus: UInt8
+      public static let setPPGRawDataDuration: UInt8
+      public static let readPPGRawDataDuration: UInt8
+      public static let setAutoCollectionStatus: UInt8
+      public static let readAutoCollectionStatus: UInt8
+      public static let goMoreSetPersonalInformation: UInt8
+      public static let goMoreReadPersonalInformation: UInt8
     }
     public struct SportMode {
       public static let start: UInt8
       public static let requestMissingPoints: UInt8
       public static let stop: UInt8
       public static let passiveStop: UInt8
+      public static let setTimedStart: UInt8
+      public static let getTimedStart: UInt8
     }
     public struct HIDMode {
       public static let set: UInt8
@@ -1810,9 +2578,15 @@ extension BCLCommand {
       public static let unbind: UInt8
     }
     public struct FixtureTesting {
+      public static let reset: UInt8
       public static let oneKeySelfInspection: UInt8
       public static let communicationLoopback: UInt8
       public static let communicationUpload: UInt8
+      public static let configureLinearMotorParameters: UInt8
+      public static let agingSetting: UInt8
+      public static let agingRead: UInt8
+      public static let fdKeyVerification: UInt8
+      public static let mcuIdRead: UInt8
     }
     public struct SixAxis {
       public static let close: UInt8
@@ -1853,6 +2627,7 @@ extension BCLCommand {
       public static let setActivePushAudioInfo: UInt8
       public static let getActivePushAudioInfo: UInt8
       public static let ringActivePushAudioComplete: UInt8
+      public static let ringStartRecording: UInt8
     }
     public struct VibrationMotor {
       public static let sendVibrationMotorWaveform: UInt8
@@ -1861,12 +2636,21 @@ extension BCLCommand {
       public static let linearMotorTimerVibration: UInt8
       public static let linearMotorImmediateVibration: UInt8
     }
+    public struct KeyEvent {
+      public static let keyEventType: UInt8
+      public static let keyEventRawData: UInt8
+    }
+    public struct LEDDiaplayEvent {
+      public static let ledDisplayConfiguration: UInt8
+    }
   }
 }
 @_inheritsConvenienceInitializers public class BloodOxygenCommand : BCLCommand {
   public static func createTake(collectTime: Int, collectFrequency: Int, waveformConfig: Int, progressConfig: Int) -> BloodOxygenCommand
   public static func createStop() -> BloodOxygenCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 public enum BCLBloodOxygenMeasureStatus : UInt8 {
@@ -1877,7 +2661,9 @@ public enum BCLBloodOxygenMeasureStatus : UInt8 {
   case busy
   case dataCollectionTimeout
   case completed
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -1891,7 +2677,9 @@ public struct BCLBloodOxygenCallbacks {
   public var onBloodPressure: ((Int, Int) -> Void)?
   public var onWaveform: ((Int, Int, [(Int, Int, Int, Int, Int)]) -> Void)?
   public var onError: ((BCLError) -> Void)?
+  #if compiler(>=5.3) && $NonescapableTypes
   public init(onProgress: ((Int) -> Void)? = nil, onStatusChanged: ((BCLBloodOxygenMeasureStatus) -> Void)? = nil, onMeasureValue: ((Int?, Int?, Int?) -> Void)? = nil, onPerfusionRate: ((Int) -> Void)? = nil, onBloodPressure: ((Int, Int) -> Void)? = nil, onWaveform: ((Int, Int, [(Int, Int, Int, Int, Int)]) -> Void)? = nil, onError: ((BCLError) -> Void)? = nil)
+  #endif
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLBloodOxygenResponse : BCLResponse {
   public var status: BCLBloodOxygenMeasureStatus
@@ -1913,7 +2701,9 @@ public struct BCLBloodOxygenCallbacks {
 @_inheritsConvenienceInitializers public class TimeCommand : BCLCommand {
   public static func createSync(date: Date, timeZone: BCLRingTimeZone) -> TimeCommand
   public static func createRead() -> TimeCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSyncTimeResponse : BCLResponse {
@@ -1935,7 +2725,9 @@ public struct BCLBloodOxygenCallbacks {
   public static func createAccurate() -> TemperatureCommand
   public static func createCalibration() -> TemperatureCommand
   public static func createCalibrationStatus() -> TemperatureCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 public enum BCLTemperatureMeasureStatus : UInt8 {
@@ -1945,10 +2737,14 @@ public enum BCLTemperatureMeasureStatus : UInt8 {
   case busy
   case charging
   case invalid
+  #if compiler(>=5.3) && $NonescapableTypes
   public var error: BCLError? {
     get
   }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -1963,7 +2759,9 @@ public enum BCLTemperatureMeasureStatus : UInt8 {
   public static func createTake() -> ECGCommand
   public static func createTakeSimulator() -> ECGCommand
   public static func createStop() -> ECGCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLTakeECGResponse : BCLResponse {
@@ -1988,6 +2786,16 @@ public enum BCLTemperatureMeasureStatus : UInt8 {
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLStopECGResponse : BCLResponse {
   @objc deinit
+}
+public enum PhyUpgradeMode {
+  case normal
+  case bootMode
+  case none
+  public static func == (a: BCLRingSDK.PhyUpgradeMode, b: BCLRingSDK.PhyUpgradeMode) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
 }
 public enum BCLPhyUpgradeState : Equatable {
   case preparing
@@ -2016,7 +2824,9 @@ public struct BCLPhyUpgradeResponse {
 }
 public class BCLPhyUpgrade {
   public init()
+  #if compiler(>=5.3) && $NonescapableTypes
   public func startUpgrade(filePath: String, progress: @escaping (Int, Int) -> Void, completion: @escaping (Result<BCLPhyUpgradeState, BCLError>) -> Void)
+  #endif
   public func setupFirmwareFile(filePath: String)
   @objc deinit
 }
@@ -2032,6 +2842,15 @@ public class BCLPhyUpgrade {
   public func encode(to encoder: any Swift.Encoder) throws
   required public init(from decoder: any Swift.Decoder) throws
 }
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLKeyEventTypeResponse : BCLResponse {
+  public var keyEventType: Int?
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLKeyEventRawDataResponse : BCLResponse {
+  public var dataLength: Int?
+  public var rawData: [Int]?
+  @objc deinit
+}
 @_hasMissingDesignatedInitializers public class BCLResponse {
   final public let frameType: UInt8
   final public let frameId: UInt8
@@ -2041,13 +2860,17 @@ public class BCLPhyUpgrade {
   public var requestCommand: BCLCommand? {
     get
   }
+  #if compiler(>=5.3) && $NonescapableTypes
   public func setRequestCommand(_ requestCommand: BCLCommand?)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers public class PWTTCommand : BCLCommand {
   public static func createTake(collectTime: Int, collectFrequency: Int, waveformConfig: Int) -> PWTTCommand
   public static func createStop() -> PWTTCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 public enum BCLTakePWTTStatus : UInt8 {
@@ -2058,7 +2881,9 @@ public enum BCLTakePWTTStatus : UInt8 {
   case busy
   case dataCollectionTimeout
   case completed
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -2115,7 +2940,9 @@ public enum BCLVibrationMotorType : Int {
   case strongVibration
   case continuousVibration
   case gradientVibration
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.Int)
+  #endif
   public typealias RawValue = Swift.Int
   public var rawValue: Swift.Int {
     get
@@ -2124,7 +2951,9 @@ public enum BCLVibrationMotorType : Int {
 @_inheritsConvenienceInitializers public class VibrationMotorCommand : BCLCommand {
   public static func createLinearMotorTimerVibration(seconds: Int, type: BCLVibrationMotorType) -> VibrationMotorCommand
   public static func createLinearMotorImmediateVibration(type: BCLVibrationMotorType) -> VibrationMotorCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLLinearMotorTimerVibrationResponse : BCLResponse {
@@ -2142,6 +2971,7 @@ public enum BCLVibrationMotorType : Int {
   public var indexNumber: Int?
   public var time: Int64?
   public var stepCount: Int?
+  public var stepCountingType: Int?
   public var heartRate: Int?
   public var bloodOxygen: Int?
   public var heartRateVariability: Int?
@@ -2155,7 +2985,9 @@ public enum BCLVibrationMotorType : Int {
   public var rrBytes: Data?
   @objc override dynamic public init()
   @objc public init(bytes: [UInt8])
-  public init(id: Int64? = nil, mac: String? = nil, totalNumber: Int = 0, indexNumber: Int = 0, time: Int64 = 0, stepCount: Int = 0, heartRate: Int = 0, bloodOxygen: Int = 0, heartRateVariability: Int = 0, stressIndex: Int = 0, temperature: Int = 0, exerciseIntensity: Int = 0, sleepType: Int = 0, measureMarker: Int = 0, reserve: Int = 0, rrCount: Int = 0, rrBytes: Data? = nil)
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init(id: Int64? = nil, mac: String? = nil, totalNumber: Int = 0, indexNumber: Int = 0, time: Int64 = 0, stepCount: Int = 0, stepCountingType: Int = 0, heartRate: Int = 0, bloodOxygen: Int = 0, heartRateVariability: Int = 0, stressIndex: Int = 0, temperature: Int = 0, exerciseIntensity: Int = 0, sleepType: Int = 0, measureMarker: Int = 0, reserve: Int = 0, rrCount: Int = 0, rrBytes: Data? = nil)
+  #endif
   required public init(from decoder: Decoder) throws
   public func encode(to encoder: Encoder) throws
   @objc public func toDictionary() -> [String : Any]
@@ -2166,12 +2998,16 @@ public enum BCLVibrationMotorType : Int {
 }
 @objc public class BCLDeviceInfoModel : NSObject {
   @objc public var peripheral: CBPeripheral
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc public var peripheralName: String? {
     @objc get
   }
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc public var localName: String? {
     @objc get
   }
+  #endif
   @objc public var uuidString: String {
     @objc get
   }
@@ -2191,7 +3027,10 @@ public enum BCLVibrationMotorType : Int {
   @objc public var chargingIndicator: Int {
     @objc get
   }
-  @objc public init(peripheral: CBPeripheral, peripheralName: String?, rssi: NSNumber?, macAddress: String?, advertisementData: [String : Any]?, isScannedAndConnected: Bool = false)
+  @objc public var isPhyBootMode: Bool
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc public init(peripheral: CBPeripheral, peripheralName: String?, rssi: NSNumber?, macAddress: String?, advertisementData: [String : Any]?, isScannedAndConnected: Bool = false, isphyBootMode: Bool = false)
+  #endif
   public func description() -> String
   @objc deinit
 }
@@ -2201,7 +3040,9 @@ public enum BCLVibrationMotorType : Int {
   public static func createGetFunctionCode() -> HIDModeCommand
   public static func createSetGestureFunction(swipeUpGesture: Int, swipeDownGesture: Int, snapGesture: Int, pinchGesture: Int) -> HIDModeCommand
   public static func createReadGestureFunction() -> HIDModeCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetHIDModeResponse : BCLResponse {
@@ -2327,16 +3168,43 @@ public enum BCLVibrationMotorType : Int {
   }
   @objc deinit
 }
+public enum BCLPhyBootModeUpgradeState : Equatable {
+  case preparing
+  case bootModeConnected
+  case upgrading
+  case upgradingCompleted
+  case exitingBootMode
+  case success
+  case failed(String)
+  public static func == (a: BCLRingSDK.BCLPhyBootModeUpgradeState, b: BCLRingSDK.BCLPhyBootModeUpgradeState) -> Swift.Bool
+}
+@_hasMissingDesignatedInitializers public class BCLPhyBootModeUpgrade {
+  @objc deinit
+}
+extension BCLPhyBootModeUpgrade {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func startBootModeUpgrade(filePath: String, device: BCLDeviceInfoModel, peripheral: CBPeripheral, progress: @escaping (Int, Int) -> Void, completion: @escaping (Result<BCLPhyBootModeUpgradeState, BCLError>) -> Void)
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func forceExitBootMode(peripheral: CBPeripheral, completion: @escaping (Result<BCLPhyBootModeUpgradeState, BCLError>) -> Void)
+  #endif
+}
 @_hasMissingDesignatedInitializers public class BCLCompressionUtils {
+  #if compiler(>=5.3) && $NonescapableTypes
   public static func compressString(_ string: String) -> String?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   public static func decompressString(_ compressedString: String) -> String?
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers public class BatteryCommand : BCLCommand {
   public static func createRead() -> BatteryCommand
   public static func createChargeStatus() -> BatteryCommand
   public static func createPush() -> BatteryCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLReadBatteryResponse : BCLResponse {
@@ -2356,7 +3224,9 @@ public enum BCLChargingState : UInt8 {
   case charging
   case charged
   case unknown
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -2372,7 +3242,9 @@ public enum BCLRepeatType : UInt8 {
   case once
   case daily
   case smartWorkday
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -2382,7 +3254,9 @@ public enum BCLVibrationEffect : UInt8 {
   case strong
   case continuous
   case gradual
+  #if compiler(>=5.3) && $NonescapableTypes
   public init?(rawValue: Swift.UInt8)
+  #endif
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
@@ -2415,7 +3289,9 @@ public struct BCLHolidayData {
   public static func createSetHoliday(holidayData: BCLHolidayData) -> AlarmClockCommand
   public static func createReadHoliday(year: Int) -> AlarmClockCommand
   public static func createReadAlarmClock() -> AlarmClockCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLSetAlarmClockResponse : BCLResponse {
@@ -2448,8 +3324,13 @@ public struct BCLHolidayData {
   public static func createSetAutoRecordMode(type: Int) -> RingDataCommand
   public static func createGetAutoRecordMode() -> RingDataCommand
   public static func createGetFileSystemStatus() -> RingDataCommand
+  public static func createRequestFileDataResume(fileOffset: Int32, fileName: String) -> RingDataCommand
+  public static func createRequestFileDataOneKey(fileIndex: Int) -> RingDataCommand
   public static func createWriteHistoryRecord(data: Data) -> RingDataCommand
+  public static func createReadGoMoreSleepData() -> RingDataCommand
+  #if compiler(>=5.3) && $NonescapableTypes
   override public init(frameType: Swift.UInt8 = super, cmd: Swift.UInt8, subCmd: Swift.UInt8, data: Foundation.Data? = nil, serviceType: BCLRingSDK.BCLServiceType = super, isContinuous: Swift.Bool = super, priority: BCLRingSDK.CommandPriority = super)
+  #endif
   @objc deinit
 }
 public enum BCLDataSyncStatus {
@@ -2468,7 +3349,9 @@ public struct BCLDataSyncCallbacks {
   public var onStatusChanged: ((BCLDataSyncStatus) -> Void)?
   public var onCompleted: (([BCLRingDBModel]) -> Void)?
   public var onError: ((BCLError) -> Void)?
+  #if compiler(>=5.3) && $NonescapableTypes
   public init(onProgress: ((Int, Int, Int, BCLRingDBModel) -> Void)? = nil, onStatusChanged: ((BCLDataSyncStatus) -> Void)? = nil, onCompleted: (([BCLRingDBModel]) -> Void)? = nil, onError: ((BCLError) -> Void)? = nil)
+  #endif
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLGetUnUploadDataResponse : BCLResponse {
   public var currentSyncState: BCLDataSyncStatus {
@@ -2515,7 +3398,7 @@ public struct BCLDataSyncCallbacks {
   public var fileSize: Int?
   public var fileName: String?
   public var userId: String?
-  public var timestamp: String?
+  public var fileDate: String?
   public var fileType: Int?
   @objc deinit
 }
@@ -2526,14 +3409,16 @@ public struct BCLDataSyncCallbacks {
   public var currentNumber: Int?
   public var currentLength: Int?
   public var fileType: Int?
-  public var fileDataType1: [Int]?
+  public var fileDataType1: [(Int, Int, Int)]?
   public var fileDataType2: [Int]?
   public var fileDataType3: [(Int, Int, Int, Int, Int)]?
   public var fileDataType4: [Int]?
   public var fileDataType5: [Int]?
   public var fileDataType6: [Int]?
-  public var fileDataType7: [(Int, Int, Int, Int, Int, Int, Int)]?
-  public var fileDataType8: [(Int, Int, Int, Int)]?
+  public var fileDataType7: (Int64, [(Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int)])?
+  public var fileDataType8: Data?
+  public var fileDataType9: Data?
+  public var fileDataType10: Data?
   @objc deinit
 }
 @_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLDeleteFileResponse : BCLResponse {
@@ -2562,16 +3447,100 @@ public struct BCLDataSyncCallbacks {
   public var status: Int?
   @objc deinit
 }
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLRequestFileDataResumeResponse : BCLResponse {
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLRequestFileDataOneKeyResponse : BCLResponse {
+  public enum ResponseType {
+    case fileDataOneKey(status: Int, startTimestamp: Int64, endTimestamp: Int64)
+    case fileResponse(fileIndex: Int, uploadStatus: Int, startTimestamp: Int64, endTimestamp: Int64, fileName: String)
+    case fileContentData(fileContent: FileContentType?)
+    case fileProgress(fileIndex: Int, progress: Int)
+    case fileDataOneKeyProgress(progress: Int)
+  }
+  public enum FileContentType {
+    case unknown(fileContent: Int?)
+    case fileContentType1(fileContent: [(x: Int, y: Int, z: Int)]?)
+    case fileContentType2(fileContent: [Int]?)
+    case fileContentType3(fileContent: [(red: Int, infrared: Int, xAxis: Int, yAxis: Int, zAxis: Int)]?)
+    case fileContentType4(fileContent: [Int]?)
+    case fileContentType5(fileContent: [Int]?)
+    case fileContentType6(fileContent: [Int]?)
+    case fileContentType7(fileSystemStatus: Int, fileSize: Int, totalNumber: Int, currentNumber: Int, currentLength: Int, timestamp: Int64, fileContent: [(green: Int, red: Int, infrared: Int, xAccelerometer: Int, yAccelerometer: Int, zAccelerometer: Int, xGyroscope: Int, yGyroscope: Int, zGyroscope: Int, temp0: Int, temp1: Int, temp2: Int)]?)
+    case fileContentType8(fileContent: Data?)
+    case fileContentType9(fileContent: Data?)
+    case fileContentType10(fileContent: Data?)
+  }
+  public var responseType: ResponseType?
+  public var fileType: FileContentType?
+  @objc deinit
+}
+@_inheritsConvenienceInitializers @_hasMissingDesignatedInitializers public class BCLGoMoreSleepDataResponse : BCLResponse {
+  public enum ResponseType {
+    case sleepOverview(overview: SleepOverview)
+    case sleepStages(stages: SleepStagesData)
+    case noData
+  }
+  public struct SleepOverview {
+    public let startTimestamp: UInt32
+    public let endTimestamp: UInt32
+    public let numEpochs: UInt16
+    public let latency: UInt16
+    public let wakeTimes: UInt16
+    public let totalSleepTime: UInt16
+    public let waso: UInt16
+    public let sleepPeriod: UInt16
+    public let efficiency: UInt16
+    public let wakeRatio: UInt16
+    public let remRatio: UInt16
+    public let lightRatio: UInt16
+    public let deepRatio: UInt16
+    public let wakeNumMinutes: UInt16
+    public let remNumMinutes: UInt16
+    public let lightNumMinutes: UInt16
+    public let deepNumMinutes: UInt16
+    public let score: UInt8
+    public let type: UInt8
+  }
+  public struct SleepStagesData {
+    public let totalPackages: UInt8
+    public let packageNumber: UInt8
+    public let stageCount: UInt8
+    public let stages: [Int8]
+  }
+  public var responseType: ResponseType?
+  @objc deinit
+}
+public enum BCLLogLevel : Int {
+  case verbose
+  case debug
+  case info
+  case warning
+  case error
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.Int)
+  #endif
+  public typealias RawValue = Swift.Int
+  public var rawValue: Swift.Int {
+    get
+  }
+}
 public let BDLogger: SwiftyBeaver.Type
 public let defaultLogDirectoryPath: Swift.String
 @_hasMissingDesignatedInitializers public class BDLogConfig {
-  public static var consoleLogLevel: SwiftyBeaver.Level {
+  public static var consoleLogLevel: BCLLogLevel {
     get
     set
   }
-  public static var fileLogLevel: SwiftyBeaver.Level {
+  public static var fileLogLevel: BCLLogLevel {
     get
     set
+  }
+  public static var currentLogPath: String {
+    get
+  }
+  public static var currentLogDirectoryPath: String {
+    get
   }
   @objc deinit
 }
@@ -2626,7 +3595,9 @@ public func BDSetUpLogger(_ directoryPath: String = defaultLogDirectoryPath)
   @objc override dynamic public var description: String {
     @objc get
   }
+  #if compiler(>=5.3) && $NonescapableTypes
   public func parseAdvertisementData() -> [String : Any]?
+  #endif
   @objc deinit
 }
 extension BCLRingSDK.BCLHeartRateMeasureStatus : Swift.Equatable {}
@@ -2640,6 +3611,9 @@ extension BCLRingSDK.BCLFirmwareCommand : Swift.RawRepresentable {}
 extension BCLRingSDK.BCLBloodPressureMeasureStatus : Swift.Equatable {}
 extension BCLRingSDK.BCLBloodPressureMeasureStatus : Swift.Hashable {}
 extension BCLRingSDK.BCLBloodPressureMeasureStatus : Swift.RawRepresentable {}
+extension BCLRingSDK.BCLRingManager.NetworkRegion : Swift.Equatable {}
+extension BCLRingSDK.BCLRingManager.NetworkRegion : Swift.Hashable {}
+extension BCLRingSDK.BCLRingManager.NetworkRegion : Swift.RawRepresentable {}
 extension BCLRingSDK.BCLAudioType : Swift.Equatable {}
 extension BCLRingSDK.BCLAudioType : Swift.Hashable {}
 extension BCLRingSDK.BCLAudioType : Swift.RawRepresentable {}
@@ -2721,6 +3695,8 @@ extension BCLRingSDK.BCLBloodOxygenMeasureStatus : Swift.RawRepresentable {}
 extension BCLRingSDK.BCLTemperatureMeasureStatus : Swift.Equatable {}
 extension BCLRingSDK.BCLTemperatureMeasureStatus : Swift.Hashable {}
 extension BCLRingSDK.BCLTemperatureMeasureStatus : Swift.RawRepresentable {}
+extension BCLRingSDK.PhyUpgradeMode : Swift.Equatable {}
+extension BCLRingSDK.PhyUpgradeMode : Swift.Hashable {}
 extension BCLRingSDK.BCLPhyUpgradeResponse.CharacteristicType : Swift.Equatable {}
 extension BCLRingSDK.BCLPhyUpgradeResponse.CharacteristicType : Swift.Hashable {}
 extension BCLRingSDK.BCLTakePWTTStatus : Swift.Equatable {}
@@ -2742,3 +3718,6 @@ extension BCLRingSDK.BCLVibrationEffect : Swift.Hashable {}
 extension BCLRingSDK.BCLVibrationEffect : Swift.RawRepresentable {}
 extension BCLRingSDK.BCLDataSyncStatus : Swift.Equatable {}
 extension BCLRingSDK.BCLDataSyncStatus : Swift.Hashable {}
+extension BCLRingSDK.BCLLogLevel : Swift.Equatable {}
+extension BCLRingSDK.BCLLogLevel : Swift.Hashable {}
+extension BCLRingSDK.BCLLogLevel : Swift.RawRepresentable {}

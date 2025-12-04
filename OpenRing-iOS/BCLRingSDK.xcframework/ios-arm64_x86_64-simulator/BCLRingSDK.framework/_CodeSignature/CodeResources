@@ -6,55 +6,63 @@
 	<dict>
 		<key>Headers/BCLRingSDK-Swift.h</key>
 		<data>
-		Am3BJEj3BxmaK8FyFM9ueHKlkec=
+		5BlPwGwpokenx3w3u9vqdT6qPV4=
+		</data>
+		<key>Headers/BCLRingSDK.h</key>
+		<data>
+		FmMvVYM55ffSl7JrcY0R/cF1BGE=
+		</data>
+		<key>Headers/adpcm_filter.h</key>
+		<data>
+		KY4d9GkkH4d4jFR1Y5lm1C4ww0I=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		2hsf9QmgqUn44s6UlKtNjMOllvw=
+		dfY3g6Q1meMhhjbpY8txdedf+Ks=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		PLEdmsIwEpV4Xuy1UIPivGelpmM=
+		J88ztsgfLVhrNOMbIHuSs9dbbBQ=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		YyfhuMvX7LebqyV++l9YoUK9s+c=
+		ui23tA1u7G4+IXwsL4QySMWX+LI=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		8Vzho8Px/oI0v8ECq4Uu6pyCM1g=
+		LdYDWR02GKH3oK3Ji0urjI5w9fw=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		YyfhuMvX7LebqyV++l9YoUK9s+c=
+		ui23tA1u7G4+IXwsL4QySMWX+LI=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		3ZOIwVzOjk/3SZHoWVn+T3I1Bb0=
+		AYAcVyfYwvjej/HlbGQIyS+FfxY=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		PLEdmsIwEpV4Xuy1UIPivGelpmM=
+		J88ztsgfLVhrNOMbIHuSs9dbbBQ=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		legUXLNW3LgUxZ+MqpRn4UHDziU=
+		UgXo69lm9j0rY5DjYy6Mged+CbA=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		XAulaMbtu9XWP7VbsGGqy2YCBqY=
+		xrQIJASnJaSVwN4uJzyPvk4722M=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		legUXLNW3LgUxZ+MqpRn4UHDziU=
+		UgXo69lm9j0rY5DjYy6Mged+CbA=
 		</data>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		GPyNGfcaSCL7YhcT8pOuxdbSkqY=
+		AP99mxv/lLxDhjHBVyNFurQLEIs=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
-		uh7xgQ2P0EieTrYo0uFbCOe2aJ0=
+		dvznii1qFKL0n4qFvECrWl9YR7Q=
 		</data>
 		<key>PrivacyInfo.xcprivacy</key>
 		<data>
@@ -67,84 +75,98 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			p2SjMs9+GrHXp4/s0arJqe1FDD1TUEiT5/MKoW5eHOg=
+			jyN/hm3xY4oQ3fmyegHf/24STUQnSCefb09MYV//rlM=
+			</data>
+		</dict>
+		<key>Headers/BCLRingSDK.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			zyPI0QiSrM5mMtTAxhAQqEOr2AHm+VK7U+rTt3ZZz8A=
+			</data>
+		</dict>
+		<key>Headers/adpcm_filter.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			e5igALJwkeuOTSa0xz82zzmaa2TxetEEgaqwIhm0W6E=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ZZ6JrC7z9QYizkvAQzezoY2gkFs8wfIldLsQj2FinlU=
+			gp3VzlaGFw6NORF1SGqEAbJCvTwWkQ/57HoLluxKTFQ=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			r7OYFXA8M6wwpwm9qD5XK0PAt4X9qsXLiUHqeksgFXU=
+			Eb/E4ysYYzQGqSwSwIWNwLrzi6W7m7hB24Uvq++eX9U=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			bXAXwTbSOGivgmKZXNOeqDbnRuVqHZG0vYA08eLPcGc=
+			Cdp3/COoXBml80e0HrPXeDT6smQhsKgbfsqFvscBL2M=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			r7OYFXA8M6wwpwm9qD5XK0PAt4X9qsXLiUHqeksgFXU=
+			Eb/E4ysYYzQGqSwSwIWNwLrzi6W7m7hB24Uvq++eX9U=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			LW8q4sTWr/xF+O5Dzp/wayoGAO62zFOtIIT9tQ8cVws=
+			F2QexDoh/dvu6gI9S0vGfnYR3LvAvvJUi30T7hzUwPc=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ZZ6JrC7z9QYizkvAQzezoY2gkFs8wfIldLsQj2FinlU=
+			gp3VzlaGFw6NORF1SGqEAbJCvTwWkQ/57HoLluxKTFQ=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			iRzDNNV6cJtApIewdjvfU/AKpUbOjKBbFtu/j0mhDy8=
+			zqkapISeFd4mIYgF6Qrn2TfWGD/EaLtREuU0CaSZ9Q8=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			N6WScUbQVf7BZ3bauW5HegqXFpQNCISHWc4puFrtC48=
+			1DAFV9UrYsFT6vZI2r2v40JyfOmKAC5YAJmXsU3ryP4=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			iRzDNNV6cJtApIewdjvfU/AKpUbOjKBbFtu/j0mhDy8=
+			zqkapISeFd4mIYgF6Qrn2TfWGD/EaLtREuU0CaSZ9Q8=
 			</data>
 		</dict>
 		<key>Modules/BCLRingSDK.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			/7L/SttwbihVd0YvPJyAFeElmmvxEhENeZwDL89X6gw=
+			ZMNNnmUaksNce9phtlVUO22X2YLIwhpXb7uNSs7vhmw=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			d0urC1C6m2TYz0ybkxrdy8//OTGuh6nqpMqmYMscxVY=
+			Ftf57F7msP2T+QxQvfWoHUEW+kI2QRi7ZHMfb+uJZCk=
 			</data>
 		</dict>
 		<key>PrivacyInfo.xcprivacy</key>

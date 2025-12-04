@@ -98,12 +98,18 @@ class NotificationHandler {
         func recordLog(message: String)
     }
 
+    /// 电池电量回调
+    protocol BatteryLevelCallback: AnyObject {
+        func onBatteryLevelReceived(level: Int)
+    }
+
     // MARK: - 回调实例
     weak var fileResponseCallback: FileResponseCallback?
     weak var timeSyncCallback: TimeSyncCallback?
     weak var deviceCommandCallback: DeviceCommandCallback?
     weak var exerciseStatusCallback: ExerciseStatusCallback?
     weak var logRecorder: LogRecorder?
+    weak var batteryLevelCallback: BatteryLevelCallback?
 
     // MARK: - 图表引用（对齐Android line 12-18, 111-127）
     weak var chartViewGreen: LineChartView?
@@ -224,9 +230,12 @@ class NotificationHandler {
         // 0x12 命令 - 电池电量响应（对齐Android MainActivity.java line 1969-1971, 2285-2324）
         if cmd == 0x12 {
             if subcmd == 0x00 && data.count >= 5 {
-                let batteryLevel = data[4]
+                let batteryLevel = Int(data[4])
                 print("🔋 [DEBUG] Battery level: \(batteryLevel)%")
-                // TODO: 可以添加回调通知UI更新电池显示
+                // ✅ 修复：通过回调通知UI更新电池显示
+                DispatchQueue.main.async {
+                    self.batteryLevelCallback?.onBatteryLevelReceived(level: batteryLevel)
+                }
             } else {
                 print("ℹ️ [DEBUG] Received battery cmd (0x12), subcmd=0x\(String(format: "%02X", subcmd))")
             }

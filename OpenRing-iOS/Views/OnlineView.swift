@@ -63,6 +63,10 @@ struct OnlineView: View {
                 }
                 .padding(.bottom, 16)
             }
+            .onTapGesture {
+                // ✅ 点击空白区域收起键盘
+                hideKeyboard()
+            }
             .background(
                 NavigationLink(
                     destination: HistoryView(),

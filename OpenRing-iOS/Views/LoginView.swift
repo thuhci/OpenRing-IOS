@@ -161,6 +161,10 @@ struct LoginView: View {
             }
             .padding(.vertical, 24)
         }
+        .onTapGesture {
+            // ✅ 点击空白区域收起键盘
+            hideKeyboard()
+        }
         .background(Color.background)
     }
 }

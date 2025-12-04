@@ -1278,13 +1278,19 @@ extension MainTabViewModel {
 
             // 检查是否到达预设时间
             if self.measurementElapsed >= self.totalMeasurementTime {
-                // 显示完成提示（对齐Android line 1656）
-                self.measurementStatus = "Measurement completed"
-                self.showMeasurementCompleteAlert = true
-                self.addLog("测量时间已到达: \(self.totalMeasurementTime)秒")
+                // ✅ 修复：测量时间到达后自动停止测量
+                // 停止进度计时器（避免继续触发）
+                self.stopMeasurementProgressTimer()
 
-                // 注意：这里不自动停止，因为iOS的NotificationHandler已经有自动停止机制
-                // Android需要手动停止，但iOS会在超时定时器触发时自动停止
+                // 设置状态为已完成
+                self.measurementStatus = "Measurement completed"
+                self.addLog("测量时间已到达: \(self.totalMeasurementTime)秒，自动停止测量")
+
+                // 调用停止测量（发送停止命令、保存数据等）
+                self.stopMeasurement()
+
+                // 显示完成提示（只显示一次，因为已经停止了计时器）
+                self.showMeasurementCompleteAlert = true
             }
         }
     }

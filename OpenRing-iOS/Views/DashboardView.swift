@@ -30,6 +30,10 @@ struct DashboardView: View {
             .padding(16)
             .padding(.top, 8) // 额外顶部边距，避免被灵动岛遮挡
         }
+        .onTapGesture {
+            // ✅ 点击空白区域收起键盘
+            hideKeyboard()
+        }
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
